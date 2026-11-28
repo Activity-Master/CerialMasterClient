@@ -30,7 +30,7 @@
         </dependency>
 
         <dependency>
-            <groupId>com.guicedee</groupId>
+            <groupId>guiced.net</groupId>
             <artifactId>cerial</artifactId>
         </dependency>
 
