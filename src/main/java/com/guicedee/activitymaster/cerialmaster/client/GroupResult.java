@@ -12,12 +12,10 @@ import java.util.List;
 @Setter
 @NgDataType
 @NoArgsConstructor
-public class GroupResult implements INgDataType<GroupResult>
-{
-  public List<MessageResult> results;
+public class GroupResult implements INgDataType<GroupResult> {
+    public List<MessageResult> results;
 
-  public GroupResult(List<MessageResult> results)
-  {
-    this.results = results;
-  }
+    public GroupResult(List<MessageResult> results) {
+        this.results = results;
+    }
 }

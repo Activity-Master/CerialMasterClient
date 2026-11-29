@@ -10,16 +10,14 @@ import lombok.Setter;
 @Getter
 @Setter
 @NgDataType
-public class StatusUpdate implements INgDataType<StatusUpdate>
-{
-  public int attempt;
-  public TimedComPortSender.State state;
-  public String message;
+public class StatusUpdate implements INgDataType<StatusUpdate> {
+    public int attempt;
+    public TimedComPortSender.State state;
+    public String message;
 
-  public StatusUpdate(int attempt, TimedComPortSender.State state, String message)
-  {
-    this.attempt = attempt;
-    this.state = state;
-    this.message = message;
-  }
+    public StatusUpdate(int attempt, TimedComPortSender.State state, String message) {
+        this.attempt = attempt;
+        this.state = state;
+        this.message = message;
+    }
 }

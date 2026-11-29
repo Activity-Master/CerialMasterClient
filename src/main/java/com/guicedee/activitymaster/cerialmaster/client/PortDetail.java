@@ -10,8 +10,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @NgDataType
-public class PortDetail implements INgDataType<PortDetail>
-{
+public class PortDetail implements INgDataType<PortDetail> {
     public int comPort;
     public int messages;
     public int messagesCompleted;
@@ -23,8 +22,17 @@ public class PortDetail implements INgDataType<PortDetail>
     public boolean anyErrored;
     public boolean anyWaitingForResponse;
 
-    public PortDetail(int comPort, int messages, int messagesCompleted, double percentComplete, long tasksBudget, long tasksRemaining, long worstCaseRemainingMs, long timeRemainingMs, boolean anyErrored, boolean anyWaitingForResponse)
-    {
+    public PortDetail(
+            int comPort,
+            int messages,
+            int messagesCompleted,
+            double percentComplete,
+            long tasksBudget,
+            long tasksRemaining,
+            long worstCaseRemainingMs,
+            long timeRemainingMs,
+            boolean anyErrored,
+            boolean anyWaitingForResponse) {
         this.comPort = comPort;
         this.messages = messages;
         this.messagesCompleted = messagesCompleted;

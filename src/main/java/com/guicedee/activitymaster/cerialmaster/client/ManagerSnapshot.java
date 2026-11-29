@@ -22,8 +22,7 @@ public final class ManagerSnapshot implements INgDataType<ManagerSnapshot> {
     public AggregateProgress aggregate; // not necessarily finished
     public Map<Integer, SenderSnapshot> perSender; // by COM port
 
-    public ManagerSnapshot(AggregateProgress aggregate,
-                           Map<Integer, SenderSnapshot> perSender) {
+    public ManagerSnapshot(AggregateProgress aggregate, Map<Integer, SenderSnapshot> perSender) {
         this.aggregate = aggregate;
         this.perSender = perSender;
     }
@@ -35,7 +34,8 @@ public final class ManagerSnapshot implements INgDataType<ManagerSnapshot> {
     public static ManagerSnapshot from(MultiTimedComPortSender manager, int waitingLimit, int completedLimit) {
         AggregateProgress agg = manager.snapshot().aggregate;
         Map<Integer, SenderSnapshot> map = new LinkedHashMap<>();
-        for (Map.Entry<Integer, com.guicedee.activitymaster.cerialmaster.client.TimedComPortSender> e : manager.getSenders().entrySet()) {
+        for (Map.Entry<Integer, com.guicedee.activitymaster.cerialmaster.client.TimedComPortSender> e :
+                manager.getSenders().entrySet()) {
             map.put(e.getKey(), e.getValue().snapshot(waitingLimit, completedLimit));
         }
         return new ManagerSnapshot(agg, Collections.unmodifiableMap(map));

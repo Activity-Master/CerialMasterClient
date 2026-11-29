@@ -12,8 +12,7 @@ import java.time.OffsetDateTime;
 @NoArgsConstructor
 @Getter
 @Setter
-public class MessageStat implements INgDataType<MessageStat>
-{
+public class MessageStat implements INgDataType<MessageStat> {
     private String id;
     private String title;
     private String payload;
@@ -34,10 +33,19 @@ public class MessageStat implements INgDataType<MessageStat>
     private boolean errored;
     private boolean waitingForResponse;
 
-    public MessageStat(String id, String title, String payload, TimedComPortSender.State state, int attempts,
-                       Config effectiveConfig, Long startedAtEpochMs, Long finishedAtEpochMs, long timeRemainingMs,
-                       Long estimatedFinishedAtEpochMs, Long originallyEstimatedFinishedAtEpochMs, String note)
-    {
+    public MessageStat(
+            String id,
+            String title,
+            String payload,
+            TimedComPortSender.State state,
+            int attempts,
+            Config effectiveConfig,
+            Long startedAtEpochMs,
+            Long finishedAtEpochMs,
+            long timeRemainingMs,
+            Long estimatedFinishedAtEpochMs,
+            Long originallyEstimatedFinishedAtEpochMs,
+            String note) {
         this.id = id;
         this.title = title;
         this.payload = payload;
@@ -58,6 +66,7 @@ public class MessageStat implements INgDataType<MessageStat>
         this.errored = (state == TimedComPortSender.State.TimedOut
                 || state == TimedComPortSender.State.Cancelled
                 || state == TimedComPortSender.State.Error);
-        this.waitingForResponse = (state == TimedComPortSender.State.Running || state == TimedComPortSender.State.Paused);
+        this.waitingForResponse =
+                (state == TimedComPortSender.State.Running || state == TimedComPortSender.State.Paused);
     }
 }

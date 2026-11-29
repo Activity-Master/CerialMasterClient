@@ -18,8 +18,16 @@ public class MultiTimedComPortSenderTimerTest {
         public MockConnection(int port) {
             super(port, ComPortType.Device);
         }
-        @Override public MockConnection connect() { return this; }
-        @Override public MockConnection disconnect() { return this; }
+
+        @Override
+        public MockConnection connect() {
+            return this;
+        }
+
+        @Override
+        public MockConnection disconnect() {
+            return this;
+        }
     }
 
     @Test

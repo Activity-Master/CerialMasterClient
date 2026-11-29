@@ -5,8 +5,6 @@ import com.guicedee.client.services.IDefaultService;
 
 import java.io.Serializable;
 
-public interface IErrorReceiveMessage<J extends IErrorReceiveMessage<J>>
-		extends Serializable, IDefaultService<J>
-{
-	void receiveErrorMessage(String message, Throwable exception, ComPortConnection<?> comPortConnection);
+public interface IErrorReceiveMessage<J extends IErrorReceiveMessage<J>> extends Serializable, IDefaultService<J> {
+    void receiveErrorMessage(String message, Throwable exception, ComPortConnection<?> comPortConnection);
 }

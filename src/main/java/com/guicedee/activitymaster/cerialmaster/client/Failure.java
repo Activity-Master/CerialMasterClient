@@ -11,8 +11,7 @@ import com.guicedee.cerial.enumerations.ComPortStatus;
 @Setter
 @NoArgsConstructor
 @NgDataType
-public class Failure implements INgDataType<Failure>
-{
+public class Failure implements INgDataType<Failure> {
     public Integer comPort;
     public String messageId;
     public String title; // title from MessageSpec
@@ -23,15 +22,13 @@ public class Failure implements INgDataType<Failure>
     /** True if determined to be a hardware failure (no retry should be attempted) */
     public boolean hardwareFailure;
 
-    public Failure(Integer comPort, String messageId, TimedComPortSender.State state)
-    {
+    public Failure(Integer comPort, String messageId, TimedComPortSender.State state) {
         this.comPort = comPort;
         this.messageId = messageId;
         this.state = state;
     }
 
-    public Failure(Integer comPort, String messageId, String friendlyName, TimedComPortSender.State state)
-    {
+    public Failure(Integer comPort, String messageId, String friendlyName, TimedComPortSender.State state) {
         this.comPort = comPort;
         this.messageId = messageId;
         this.friendlyName = friendlyName;
@@ -41,8 +38,8 @@ public class Failure implements INgDataType<Failure>
     /**
      * Preferred constructor including MessageSpec title.
      */
-    public Failure(Integer comPort, String messageId, String title, String friendlyName, TimedComPortSender.State state)
-    {
+    public Failure(
+            Integer comPort, String messageId, String title, String friendlyName, TimedComPortSender.State state) {
         this.comPort = comPort;
         this.messageId = messageId;
         this.title = title;
@@ -50,9 +47,14 @@ public class Failure implements INgDataType<Failure>
         this.state = state;
     }
 
-    public Failure(Integer comPort, String messageId, String title, String friendlyName, TimedComPortSender.State state,
-                   ComPortStatus statusAtFailure, boolean hardwareFailure)
-    {
+    public Failure(
+            Integer comPort,
+            String messageId,
+            String title,
+            String friendlyName,
+            TimedComPortSender.State state,
+            ComPortStatus statusAtFailure,
+            boolean hardwareFailure) {
         this.comPort = comPort;
         this.messageId = messageId;
         this.title = title;

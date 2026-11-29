@@ -42,7 +42,8 @@ public class WaitOnlyForCurrentTryTest {
             return CompletableFuture.supplyAsync(() -> {
                 try {
                     Thread.sleep(1000);
-                } catch (InterruptedException e) {}
+                } catch (InterruptedException e) {
+                }
                 System.out.println("[DEBUG_LOG] Attempt " + attempt + " finished");
                 return true;
             });
@@ -67,8 +68,8 @@ public class WaitOnlyForCurrentTryTest {
         // It should still be Running because waitOnlyForCurrentTry is true and an attempt is in progress
         assertEquals(TimedComPortSender.State.Running, lastState.get());
 
-        // Wait for the first attempt to finish. 
-        Thread.sleep(1500); 
+        // Wait for the first attempt to finish.
+        Thread.sleep(1500);
 
         // Now it should be Completed (not TimedOut, because it was externally completed)
         assertEquals(TimedComPortSender.State.Completed, lastState.get());
@@ -90,14 +91,14 @@ public class WaitOnlyForCurrentTryTest {
         sender.status().subscribe().with(update -> lastState2.set(update.getState()));
 
         sender.start("TEST");
-        
+
         // Wait for first attempt to finish and be in the delay period before second attempt
         Thread.sleep(100); // attempt 0 done, now waiting 500ms
-        
+
         // At this point, it should be Running (waiting for next attempt)
         // inAttempt should be false
         assertEquals(TimedComPortSender.State.Running, lastState2.get());
-        
+
         sender.complete();
 
         // It should be Completed immediately because it's between attempts

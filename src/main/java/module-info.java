@@ -1,28 +1,29 @@
 import com.guicedee.activitymaster.cerialmaster.client.services.*;
 
 module com.guicedee.activitymaster.cerialmaster.client {
+    requires org.slf4j;
+    requires transitive com.jwebmp.core.base.angular.client;
+    requires transitive com.guicedee.cerial;
+    requires com.guicedee.activitymaster.fsdm.client;
+    requires static lombok;
 
-  requires org.slf4j;
+    opens com.guicedee.activitymaster.cerialmaster.client to
+            com.google.guice,
+            tools.jackson.databind;
+    opens com.guicedee.activitymaster.cerialmaster.client.services to
+            com.google.guice,
+            tools.jackson.databind;
+    opens com.guicedee.activitymaster.cerialmaster.client.dto to
+            com.google.guice,
+            tools.jackson.databind;
 
+    exports com.guicedee.activitymaster.cerialmaster.client;
+    exports com.guicedee.activitymaster.cerialmaster.client.services;
+    exports com.guicedee.activitymaster.cerialmaster.client.dto;
 
-  requires transitive com.jwebmp.core.base.angular.client;
-
-  requires transitive com.guicedee.cerial;
-  requires com.guicedee.activitymaster.fsdm.client;
-  requires static lombok;
-
-  opens com.guicedee.activitymaster.cerialmaster.client to com.google.guice, tools.jackson.databind;
-  opens com.guicedee.activitymaster.cerialmaster.client.services to com.google.guice, tools.jackson.databind;
-  opens com.guicedee.activitymaster.cerialmaster.client.dto to com.google.guice, tools.jackson.databind;
-
-  exports com.guicedee.activitymaster.cerialmaster.client;
-  exports com.guicedee.activitymaster.cerialmaster.client.services;
-  exports com.guicedee.activitymaster.cerialmaster.client.dto;
-
-  uses IReceiveMessage;
-  uses IErrorReceiveMessage;
-  uses ITerminalReceiveMessage;
-  uses ICleanReceivedMessage;
-  uses IComPortStatusChanged;
-
+    uses IReceiveMessage;
+    uses IErrorReceiveMessage;
+    uses ITerminalReceiveMessage;
+    uses ICleanReceivedMessage;
+    uses IComPortStatusChanged;
 }

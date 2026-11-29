@@ -15,15 +15,14 @@ import java.util.Set;
 @Setter
 @NgDataType
 @NoArgsConstructor
-public class AggregateProgress implements INgDataType<AggregateProgress>
-{
+public class AggregateProgress implements INgDataType<AggregateProgress> {
     public String groupName;
     public long startedAtEpochMs;
     public Long finishedAtEpochMs; // null until finished
     public int totalPorts;
     public int totalMessages;
     public long totalTasksBudget; // sum of (messages x retries) across ports
-    public long tasksRemaining;   // remaining tasks under same definition
+    public long tasksRemaining; // remaining tasks under same definition
     public boolean anyFailures;
     public boolean anyErrored; // explicit roll-up alias: true if any message errored in the group
     public List<Failure> failures; // immutable snapshot
@@ -42,27 +41,27 @@ public class AggregateProgress implements INgDataType<AggregateProgress>
     public boolean anyWaitingForResponse; // roll-up: true if any port currently has an in-flight message
     public Set<Integer> comPorts; // set of COM ports involved in the current group
 
-    public AggregateProgress(String groupName,
-                             long startedAtEpochMs,
-                             Long finishedAtEpochMs,
-                             int totalPorts,
-                             int totalMessages,
-                             long totalTasksBudget,
-                             long tasksRemaining,
-                             boolean anyFailures,
-                             boolean anyErrored,
-                             List<Failure> failures,
-                             double percentCompleteOverall,
-                             Map<Integer, PortDetail> perPort,
-                             long maxTimeRemainingMs,
-                             long timeRemainingMs,
-                             Long estimatedFinishedAtEpochMs,
-                             Long originallyEstimatedFinishedAtEpochMs,
-                             long timeSavedMs,
-                             Map<String, Boolean> properties,
-                             boolean anyWaitingForResponse,
-                             Set<Integer> comPorts)
-    {
+    public AggregateProgress(
+            String groupName,
+            long startedAtEpochMs,
+            Long finishedAtEpochMs,
+            int totalPorts,
+            int totalMessages,
+            long totalTasksBudget,
+            long tasksRemaining,
+            boolean anyFailures,
+            boolean anyErrored,
+            List<Failure> failures,
+            double percentCompleteOverall,
+            Map<Integer, PortDetail> perPort,
+            long maxTimeRemainingMs,
+            long timeRemainingMs,
+            Long estimatedFinishedAtEpochMs,
+            Long originallyEstimatedFinishedAtEpochMs,
+            long timeSavedMs,
+            Map<String, Boolean> properties,
+            boolean anyWaitingForResponse,
+            Set<Integer> comPorts) {
         this.groupName = groupName;
         this.startedAtEpochMs = startedAtEpochMs;
         this.finishedAtEpochMs = finishedAtEpochMs;
@@ -84,60 +83,63 @@ public class AggregateProgress implements INgDataType<AggregateProgress>
         this.estimatedFinishedAt = MultiTimedComPortSender.toOffset(estimatedFinishedAtEpochMs);
         this.originallyEstimatedFinishedAt = MultiTimedComPortSender.toOffset(originallyEstimatedFinishedAtEpochMs);
         this.timeSavedMs = timeSavedMs;
-        this.properties = properties != null ? java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(properties)) : java.util.Map.of();
+        this.properties = properties != null
+                ? java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(properties))
+                : java.util.Map.of();
         this.anyWaitingForResponse = anyWaitingForResponse;
         // Ensure comPorts reflects the unique set of COM ports in the current running group.
-        // Prefer deriving from perPort (authoritative for the running group); fall back to provided comPorts if perPort is null.
-        if (this.perPort != null)
-        {
+        // Prefer deriving from perPort (authoritative for the running group); fall back to provided comPorts if perPort
+        // is null.
+        if (this.perPort != null) {
             this.comPorts = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(this.perPort.keySet()));
-        }
-        else
-        {
-            this.comPorts = comPorts != null ? java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(comPorts)) : java.util.Set.of();
+        } else {
+            this.comPorts = comPorts != null
+                    ? java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(comPorts))
+                    : java.util.Set.of();
         }
     }
 
     // Backward-compatible constructor to preserve existing call sites
-    public AggregateProgress(String groupName,
-                             long startedAtEpochMs,
-                             Long finishedAtEpochMs,
-                             int totalPorts,
-                             int totalMessages,
-                             long totalTasksBudget,
-                             long tasksRemaining,
-                             boolean anyFailures,
-                             boolean anyErrored,
-                             List<Failure> failures,
-                             double percentCompleteOverall,
-                             Map<Integer, PortDetail> perPort,
-                             long maxTimeRemainingMs,
-                             long timeRemainingMs,
-                             Long estimatedFinishedAtEpochMs,
-                             Long originallyEstimatedFinishedAtEpochMs,
-                             long timeSavedMs,
-                             Map<String, Boolean> properties,
-                             boolean anyWaitingForResponse)
-    {
-        this(groupName,
-             startedAtEpochMs,
-             finishedAtEpochMs,
-             totalPorts,
-             totalMessages,
-             totalTasksBudget,
-             tasksRemaining,
-             anyFailures,
-             anyErrored,
-             failures,
-             percentCompleteOverall,
-             perPort,
-             maxTimeRemainingMs,
-             timeRemainingMs,
-             estimatedFinishedAtEpochMs,
-             originallyEstimatedFinishedAtEpochMs,
-             timeSavedMs,
-             properties,
-             anyWaitingForResponse,
-             null);
+    public AggregateProgress(
+            String groupName,
+            long startedAtEpochMs,
+            Long finishedAtEpochMs,
+            int totalPorts,
+            int totalMessages,
+            long totalTasksBudget,
+            long tasksRemaining,
+            boolean anyFailures,
+            boolean anyErrored,
+            List<Failure> failures,
+            double percentCompleteOverall,
+            Map<Integer, PortDetail> perPort,
+            long maxTimeRemainingMs,
+            long timeRemainingMs,
+            Long estimatedFinishedAtEpochMs,
+            Long originallyEstimatedFinishedAtEpochMs,
+            long timeSavedMs,
+            Map<String, Boolean> properties,
+            boolean anyWaitingForResponse) {
+        this(
+                groupName,
+                startedAtEpochMs,
+                finishedAtEpochMs,
+                totalPorts,
+                totalMessages,
+                totalTasksBudget,
+                tasksRemaining,
+                anyFailures,
+                anyErrored,
+                failures,
+                percentCompleteOverall,
+                perPort,
+                maxTimeRemainingMs,
+                timeRemainingMs,
+                estimatedFinishedAtEpochMs,
+                originallyEstimatedFinishedAtEpochMs,
+                timeSavedMs,
+                properties,
+                anyWaitingForResponse,
+                null);
     }
 }

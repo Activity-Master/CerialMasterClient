@@ -148,7 +148,12 @@ public class MultiTimedComPortSender {
      * The function receives the MessageSpec and the current effective Config (per-message if set, else the sender default)
      * and should return either the same config or a new one. If it returns null or throws, the original config is used.
      */
-    public MultiTimedComPortSender setBeforeStartConfig(java.util.function.BiFunction<com.guicedee.activitymaster.cerialmaster.client.MessageSpec, com.guicedee.activitymaster.cerialmaster.client.Config, com.guicedee.activitymaster.cerialmaster.client.Config> fn) {
+    public MultiTimedComPortSender setBeforeStartConfig(
+            java.util.function.BiFunction<
+                            com.guicedee.activitymaster.cerialmaster.client.MessageSpec,
+                            com.guicedee.activitymaster.cerialmaster.client.Config,
+                            com.guicedee.activitymaster.cerialmaster.client.Config>
+                    fn) {
         this.beforeStartConfig = fn;
         // propagate to existing senders
         for (TimedComPortSender s : senders.values()) {
@@ -160,7 +165,11 @@ public class MultiTimedComPortSender {
         return this;
     }
 
-    public java.util.function.BiFunction<com.guicedee.activitymaster.cerialmaster.client.MessageSpec, com.guicedee.activitymaster.cerialmaster.client.Config, com.guicedee.activitymaster.cerialmaster.client.Config> getBeforeStartConfig() {
+    public java.util.function.BiFunction<
+                    com.guicedee.activitymaster.cerialmaster.client.MessageSpec,
+                    com.guicedee.activitymaster.cerialmaster.client.Config,
+                    com.guicedee.activitymaster.cerialmaster.client.Config>
+            getBeforeStartConfig() {
         return beforeStartConfig;
     }
 
@@ -193,7 +202,6 @@ public class MultiTimedComPortSender {
         configuredIdleAfterMs = 120_000L;
         return 120_000L;
     }
-
 
     // Tracking for the current run
     private final Object aggLock = new Object();
@@ -244,19 +252,23 @@ public class MultiTimedComPortSender {
 
     private final Map<Integer, TimedComPortSender> senders = new ConcurrentHashMap<>();
     // Optional hook to transform the per-message Config right before a message starts on any sender
-    private volatile java.util.function.BiFunction<com.guicedee.activitymaster.cerialmaster.client.MessageSpec, com.guicedee.activitymaster.cerialmaster.client.Config, com.guicedee.activitymaster.cerialmaster.client.Config> beforeStartConfig;
+    private volatile java.util.function.BiFunction<
+                    com.guicedee.activitymaster.cerialmaster.client.MessageSpec,
+                    com.guicedee.activitymaster.cerialmaster.client.Config,
+                    com.guicedee.activitymaster.cerialmaster.client.Config>
+            beforeStartConfig;
     // Maintain deterministic insertion order for index-based publishing (1-based positions)
     private final CopyOnWriteArrayList<Integer> orderedPorts = new CopyOnWriteArrayList<>();
 
     private final Multi<ManagerStatus> status;
     private final Multi<ManagerStatus> rawStatus;
-    private final java.util.Set<MultiEmitter<? super ManagerStatus>> statusEmitters = java.util.Collections.newSetFromMap(
-            new java.util.concurrent.ConcurrentHashMap<>());
+    private final java.util.Set<MultiEmitter<? super ManagerStatus>> statusEmitters =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
 
     private final Multi<ManagerMessageProgress> progress;
     private final Multi<ManagerMessageProgress> rawProgress;
-    private final java.util.Set<MultiEmitter<? super ManagerMessageProgress>> progressEmitters = java.util.Collections.newSetFromMap(
-            new java.util.concurrent.ConcurrentHashMap<>());
+    private final java.util.Set<MultiEmitter<? super ManagerMessageProgress>> progressEmitters =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
 
     private final AtomicBoolean pausedAll = new AtomicBoolean(false);
 
@@ -281,8 +293,8 @@ public class MultiTimedComPortSender {
                 enqueueTimestamps.pollFirst();
             }
             if (enqueueTimestamps.size() >= ENQUEUE_LIMIT) {
-                String msg = "Enqueue rate limit exceeded: more than " + ENQUEUE_LIMIT +
-                        " enqueues within " + (ENQUEUE_WINDOW_MS / 1000) + " seconds";
+                String msg = "Enqueue rate limit exceeded: more than " + ENQUEUE_LIMIT + " enqueues within "
+                        + (ENQUEUE_WINDOW_MS / 1000) + " seconds";
                 return Optional.empty();
             }
             // under limit, record this attempt
@@ -292,8 +304,8 @@ public class MultiTimedComPortSender {
     }
 
     // Debounced event publishing infrastructure (per-address)
-    private final java.util.concurrent.ScheduledExecutorService eventScheduler = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(
-            r -> {
+    private final java.util.concurrent.ScheduledExecutorService eventScheduler =
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "MultiTimedComPortSender-Events");
                 t.setDaemon(true);
                 return t;
@@ -309,7 +321,8 @@ public class MultiTimedComPortSender {
     private final Map<String, DebounceEntry> debounceEntries = new ConcurrentHashMap<>();
     private final Map<String, String> lastFingerprintByAddress = new ConcurrentHashMap<>();
     // Sequence guards to ensure ordering per address
-    private final java.util.concurrent.atomic.AtomicLong globalPublishSeq = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong globalPublishSeq =
+            new java.util.concurrent.atomic.AtomicLong();
     private final Map<String, Long> lastPublishedSeqByAddress = new ConcurrentHashMap<>();
     private final java.util.Random eventRng = new java.util.Random();
 
@@ -318,54 +331,48 @@ public class MultiTimedComPortSender {
             java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
 
     // Ensure finalizeAggregate() executes only once per run
-    private final java.util.concurrent.atomic.AtomicBoolean aggregateFinalized = new java.util.concurrent.atomic.AtomicBoolean(
-            false);
+    private final java.util.concurrent.atomic.AtomicBoolean aggregateFinalized =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
 
     // Track the set of planned message IDs for the current run. This prevents late/stray terminal events
     // (e.g., timeouts from a prior run) from influencing the current aggregate's completion logic.
-    private final java.util.Set<String> plannedIds = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
+    private final java.util.Set<String> plannedIds =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
 
     // === Consumer registration for statistics updates ===
-    private final java.util.List<java.util.function.Consumer<com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot>> statsConsumers = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<
+                    java.util.function.Consumer<com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot>>
+            statsConsumers = new java.util.concurrent.CopyOnWriteArrayList<>();
     // separate debounce maps for consumer notifications
-    private final java.util.Map<String, DebounceEntry> consumerDebounce = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, DebounceEntry> consumerDebounce =
+            new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<String, String> consumerLastFp = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Register a consumer to receive debounced manager statistics updates. Returns an AutoCloseable to unregister.
      */
-    public java.lang.AutoCloseable onStatisticsUpdated(java.util.function.Consumer<com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot> consumer) {
+    public java.lang.AutoCloseable onStatisticsUpdated(
+            java.util.function.Consumer<com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot> consumer) {
         if (consumer == null) {
-            return () -> {
-            };
+            return () -> {};
         }
         statsConsumers.add(consumer);
 
         // Provide an immediate initial update to the new consumer if possible
         try {
             final AggregateProgress agg = computeAggregateSnapshot(false);
-            final com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot snap = buildManagerSnapshot(agg,
-                                                                                                              25,
-                                                                                                              100
-            );
-            Infrastructure
-                    .getDefaultExecutor()
-                    .execute(() -> {
-                        try {
-                            snap
-                                    .getPerSender()
-                                    .forEach((port, snapshot) -> {
-                                        snapshot
-                                                .getWaiting()
-                                                .clear();
-                                        snapshot
-                                                .getCompleted()
-                                                .removeIf(a -> !a.isErrored());
-                                    });
-                            consumer.accept(snap);
-                        } catch (Throwable ignored) {
-                        }
+            final com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot snap =
+                    buildManagerSnapshot(agg, 25, 100);
+            Infrastructure.getDefaultExecutor().execute(() -> {
+                try {
+                    snap.getPerSender().forEach((port, snapshot) -> {
+                        snapshot.getWaiting().clear();
+                        snapshot.getCompleted().removeIf(a -> !a.isErrored());
                     });
+                    consumer.accept(snap);
+                } catch (Throwable ignored) {
+                }
+            });
         } catch (Throwable ignored) {
         }
 
@@ -396,8 +403,7 @@ public class MultiTimedComPortSender {
 
     public MultiTimedComPortSender() {
         log.info("🚀 Initializing CerialMaster MultiTimedComPortSender manager");
-        this.rawStatus = Multi
-                .createFrom()
+        this.rawStatus = Multi.createFrom()
                 .emitter((MultiEmitter<? super ManagerStatus> e) -> {
                     this.statusEmitters.add(e);
                     e.onTermination(() -> this.statusEmitters.remove(e));
@@ -405,8 +411,7 @@ public class MultiTimedComPortSender {
                 .onOverflow()
                 .drop()
                 .emitOn(Infrastructure.getDefaultExecutor());
-        this.rawProgress = Multi
-                .createFrom()
+        this.rawProgress = Multi.createFrom()
                 .emitter((MultiEmitter<? super ManagerMessageProgress> e) -> {
                     this.progressEmitters.add(e);
                     e.onTermination(() -> this.progressEmitters.remove(e));
@@ -416,34 +421,27 @@ public class MultiTimedComPortSender {
                 .emitOn(Infrastructure.getDefaultExecutor());
         emitStatus(null, TimedComPortSender.State.Idle, "Manager initialized");
         // Expose status/progress as streams that always start with a benign item for new subscribers
-        this.status = Multi
-                .createBy()
+        this.status = Multi.createBy()
                 .merging()
                 .streams(
-                        Multi
-                                .createFrom()
-                                .item(new ManagerStatus(null, TimedComPortSender.State.Idle, "Subscribed")),
-                        rawStatus
-                );
-        this.progress = Multi
-                .createBy()
+                        Multi.createFrom().item(new ManagerStatus(null, TimedComPortSender.State.Idle, "Subscribed")),
+                        rawStatus);
+        this.progress = Multi.createBy()
                 .merging()
                 .streams(
-                        Multi
-                                .createFrom()
-                                .item(new ManagerMessageProgress(null,
-                                                                 new MessageProgress(null,
-                                                                                     null,
-                                                                                     null,
-                                                                                     0,
-                                                                                     TimedComPortSender.State.Idle,
-                                                                                     new Config(),
-                                                                                     new Config(),
-                                                                                     "Subscribed"
-                                                                 )
-                                )),
-                        rawProgress
-                );
+                        Multi.createFrom()
+                                .item(new ManagerMessageProgress(
+                                        null,
+                                        new MessageProgress(
+                                                null,
+                                                null,
+                                                null,
+                                                0,
+                                                TimedComPortSender.State.Idle,
+                                                new Config(),
+                                                new Config(),
+                                                "Subscribed"))),
+                        rawProgress);
         log.info("✅ MultiTimedComPortSender manager initialized");
     }
 
@@ -464,14 +462,12 @@ public class MultiTimedComPortSender {
         // Ensure the COM port is registered via the service (registers into registry and attaches timed sender)
         ComPortConnection<?> conn = null;
         try {
-            com.guicedee.activitymaster.cerialmaster.client.services.ICerialMasterService<?> svc = com.guicedee.client.IGuiceContext.get(
-                    com.guicedee.activitymaster.cerialmaster.client.services.ICerialMasterService.class);
+            com.guicedee.activitymaster.cerialmaster.client.services.ICerialMasterService<?> svc =
+                    com.guicedee.client.IGuiceContext.get(
+                            com.guicedee.activitymaster.cerialmaster.client.services.ICerialMasterService.class);
             log.trace("📚 Retrieving ComPortConnection via service for COM{}", comPort);
             // Wait up to 50s as other tests do; environment dependent
-            conn = svc
-                    .getComPortConnectionDirect(comPort)
-                    .await()
-                    .atMost(java.time.Duration.ofSeconds(50));
+            conn = svc.getComPortConnectionDirect(comPort).await().atMost(java.time.Duration.ofSeconds(50));
         } catch (Throwable t) {
             log.warn("⚠️ Service retrieval for COM{} failed, using registry fallback: {}", comPort, t.getMessage());
             // Fallback to direct registry in case service is unavailable in this context
@@ -481,13 +477,12 @@ public class MultiTimedComPortSender {
             log.warn("⚠️ ComPortConnection was null for COM{}, creating via registry", comPort);
             conn = ComPortConnection.getOrCreate(comPort, null);
         }
-        boolean[] isNew = new boolean[]{false};
+        boolean[] isNew = new boolean[] {false};
         ComPortConnection<?> finalConn = conn;
         TimedComPortSender s = senders.computeIfAbsent(comPort, p -> {
-                                                           isNew[0] = true;
-                                                           return finalConn.getOrCreateTimedSender(baseConfig != null ? baseConfig : new Config());
-                                                       }
-        );
+            isNew[0] = true;
+            return finalConn.getOrCreateTimedSender(baseConfig != null ? baseConfig : new Config());
+        });
         if (isNew[0]) {
             log.trace("✅ Sender created for COM{}", comPort);
             orderedPorts.add(comPort);
@@ -519,44 +514,29 @@ public class MultiTimedComPortSender {
             return; // already attached
         }
         log.trace("🔗 Attaching to sender streams for COM{}", port);
-        s
-                .status()
-                .subscribe()
-                .with(upd -> {
-                    emitStatus(port, upd.state, "[port=" + port + "] " + upd.message);
-                    // publish snapshot to its positional topic on any status change
-                    publishSenderSummary(port);
-                    // also publish aggregate (debounced)
-                    scheduleAggregatePublish();
-                })
-        ;
-        s
-                .messageProgress()
-                .subscribe()
-                .with(mp -> {
-                    emitProgress(port, mp);
-                    onChildMessageProgress(port, mp);
-                    // publish snapshot to its positional topic on any message progress
-                    publishSenderSummary(port);
-                    // also publish aggregate (debounced)
-                    scheduleAggregatePublish();
-                })
-        ;
+        s.status().subscribe().with(upd -> {
+            emitStatus(port, upd.state, "[port=" + port + "] " + upd.message);
+            // publish snapshot to its positional topic on any status change
+            publishSenderSummary(port);
+            // also publish aggregate (debounced)
+            scheduleAggregatePublish();
+        });
+        s.messageProgress().subscribe().with(mp -> {
+            emitProgress(port, mp);
+            onChildMessageProgress(port, mp);
+            // publish snapshot to its positional topic on any message progress
+            publishSenderSummary(port);
+            // also publish aggregate (debounced)
+            scheduleAggregatePublish();
+        });
         // Emit benign initial events to guarantee at least one item for new subscribers
         try {
             Config cfg = s.getConfig();
             emitStatus(port, TimedComPortSender.State.Idle, "Sender attached");
-            emitProgress(port,
-                         new MessageProgress(null,
-                                             null,
-                                             null,
-                                             0,
-                                             TimedComPortSender.State.Idle,
-                                             cfg,
-                                             cfg,
-                                             "Sender attached"
-                         )
-            );
+            emitProgress(
+                    port,
+                    new MessageProgress(
+                            null, null, null, 0, TimedComPortSender.State.Idle, cfg, cfg, "Sender attached"));
             log.trace("✅ Sender streams attached for COM{}", port);
         } catch (Throwable t) {
             log.warn("⚠️ Failed to emit initial attach events for COM{}: {}", port, t.getMessage());
@@ -587,9 +567,7 @@ public class MultiTimedComPortSender {
         try {
             Thread.sleep(20L);
         } catch (InterruptedException ie) {
-            Thread
-                    .currentThread()
-                    .interrupt();
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -649,9 +627,7 @@ public class MultiTimedComPortSender {
         try {
             Thread.sleep(delay);
         } catch (InterruptedException ie) {
-            Thread
-                    .currentThread()
-                    .interrupt();
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -662,7 +638,8 @@ public class MultiTimedComPortSender {
         return enqueueGroup(comPort, specs, baseConfig, true);
     }
 
-    private Uni<GroupResult> enqueueGroup(Integer comPort, List<MessageSpec> specs, Config baseConfig, boolean standalone) {
+    private Uni<GroupResult> enqueueGroup(
+            Integer comPort, List<MessageSpec> specs, Config baseConfig, boolean standalone) {
         // Global rate-limit check for enqueue activity
         Optional<String> rateHit = checkAndRecordEnqueueRate();
         if (rateHit.isPresent()) {
@@ -682,29 +659,30 @@ public class MultiTimedComPortSender {
             // If a run is currently active, we only preempt/reset if the port is already in the current run
             // or if we truly want to force a clean slate for the whole manager.
             // To preserve asynchronous port execution, different ports are allowed to join the current run.
-            mustReset = standalone && runActive && this.plannedByPort != null && this.plannedByPort.containsKey(comPort);
-            log.trace("Checking mustReset for COM{}: standalone={}, runActive={}, plannedByPortKeys={}, mustReset={}",
-                      comPort,
-                      standalone,
-                      runActive,
-                      (plannedByPort != null ? plannedByPort.keySet() : "null"),
-                      mustReset
-            );
+            mustReset =
+                    standalone && runActive && this.plannedByPort != null && this.plannedByPort.containsKey(comPort);
+            log.trace(
+                    "Checking mustReset for COM{}: standalone={}, runActive={}, plannedByPortKeys={}, mustReset={}",
+                    comPort,
+                    standalone,
+                    runActive,
+                    (plannedByPort != null ? plannedByPort.keySet() : "null"),
+                    mustReset);
         }
         if (mustReset) {
-            log.debug("Preempting existing run before enqueueing single-port group on COM{} (standalone conflict)",
-                      comPort
-            );
+            log.debug(
+                    "Preempting existing run before enqueueing single-port group on COM{} (standalone conflict)",
+                    comPort);
             cancelAllAndReset("New group enqueued – cancelling current run due to port conflict", 100L);
         }
 
         TimedComPortSender sender = getOrCreateSender(comPort, baseConfig);
         int count = (specs == null ? 0 : specs.size());
-        log.trace("🚀 Enqueueing group on COM{} with {} messages{}",
-                  comPort,
-                  count,
-                  pausedAll.get() ? " (manager paused)" : ""
-        );
+        log.trace(
+                "🚀 Enqueueing group on COM{} with {} messages{}",
+                comPort,
+                count,
+                pausedAll.get() ? " (manager paused)" : "");
         // Requirement: onCompleteListeners should reset/clear with every new group enqueued.
         // Do this for single-port flows or when no multi-port aggregate is active, without disturbing a multi-port run.
         synchronized (aggLock) {
@@ -719,9 +697,7 @@ public class MultiTimedComPortSender {
         emitStatus(comPort, TimedComPortSender.State.Running, "Enqueue group of " + count);
         if (specs == null || specs.isEmpty()) {
             log.warn("⚠️ Enqueue called with empty spec list for COM{}", comPort);
-            return Uni
-                    .createFrom()
-                    .item(new GroupResult(List.of()));
+            return Uni.createFrom().item(new GroupResult(List.of()));
         }
 
         // If no multi-port plan is active, initialize a minimal aggregate plan for this single-port run only.
@@ -821,8 +797,7 @@ public class MultiTimedComPortSender {
                 sender.cancel("New group enqueued – cancelling current", true);
             } catch (Throwable ignored) {
             }
-            return Uni
-                    .createFrom()
+            return Uni.createFrom()
                     .voidItem()
                     .onItem()
                     .delayIt()
@@ -844,18 +819,16 @@ public class MultiTimedComPortSender {
     /**
      * Enqueue groups per port with custom properties, returning a Uni when all ports finish their groups.
      */
-    public Uni<Map<Integer, GroupResult>> enqueueGroups(Map<Integer, List<MessageSpec>> byPort,
-                                                        Config baseConfig,
-                                                        Map<String, Boolean> properties
-    ) {
+    public Uni<Map<Integer, GroupResult>> enqueueGroups(
+            Map<Integer, List<MessageSpec>> byPort, Config baseConfig, Map<String, Boolean> properties) {
         // Global rate-limit check for enqueue activity
         Optional<String> rateHit = checkAndRecordEnqueueRate();
         if (rateHit.isPresent()) {
             String reason = rateHit.get();
-            log.warn("⛔ {} – stopping processing and rejecting multi-port enqueue ({} ports)",
-                     reason,
-                     byPort == null ? 0 : byPort.size()
-            );
+            log.warn(
+                    "⛔ {} – stopping processing and rejecting multi-port enqueue ({} ports)",
+                    reason,
+                    byPort == null ? 0 : byPort.size());
             try {
                 cancelAllAndReset(reason, 100L);
             } catch (Throwable ignored) {
@@ -905,8 +878,8 @@ public class MultiTimedComPortSender {
                 plannedIds.clear();
                 this.plannedByPort = new LinkedHashMap<>();
                 this.plannedBaseConfig = baseConfig != null ? baseConfig : new Config();
-                this.plannedGroupProperties = (properties == null) ? java.util.Map.of() : new java.util.LinkedHashMap<>(
-                        properties);
+                this.plannedGroupProperties =
+                        (properties == null) ? java.util.Map.of() : new java.util.LinkedHashMap<>(properties);
                 this.attemptsByMessage.clear();
                 this.terminalMessages.clear();
                 this.messageStartNanos.clear();
@@ -921,9 +894,7 @@ public class MultiTimedComPortSender {
             // publish initial aggregate and then finalize immediately (no ports/messages)
             scheduleAggregatePublish();
             finalizeAggregate();
-            return Uni
-                    .createFrom()
-                    .item(Collections.emptyMap());
+            return Uni.createFrom().item(Collections.emptyMap());
         }
         log.trace("🔄 Running enqueueGroups for {} ports", byPort.size());
         // Initialize aggregate tracking for this run
@@ -938,8 +909,8 @@ public class MultiTimedComPortSender {
             this.plannedByPort = new LinkedHashMap<>();
             byPort.forEach((k, v) -> this.plannedByPort.put(k, v == null ? List.of() : List.copyOf(v)));
             this.plannedBaseConfig = baseConfig != null ? baseConfig : new Config();
-            this.plannedGroupProperties = (properties == null) ? java.util.Map.of() : new java.util.LinkedHashMap<>(
-                    properties);
+            this.plannedGroupProperties =
+                    (properties == null) ? java.util.Map.of() : new java.util.LinkedHashMap<>(properties);
             this.attemptsByMessage.clear();
             this.terminalMessages.clear();
             this.messageStartNanos.clear();
@@ -984,7 +955,10 @@ public class MultiTimedComPortSender {
                 List<MessageSpec> specs = e.getValue();
                 if (specs != null) {
                     for (MessageSpec spec : specs) {
-                        com.guicedee.activitymaster.cerialmaster.client.Config cfg = (spec != null && spec.getConfig() != null) ? spec.getConfig() : (this.plannedBaseConfig != null ? this.plannedBaseConfig : new Config());
+                        com.guicedee.activitymaster.cerialmaster.client.Config cfg =
+                                (spec != null && spec.getConfig() != null)
+                                        ? spec.getConfig()
+                                        : (this.plannedBaseConfig != null ? this.plannedBaseConfig : new Config());
                         portWorst += (long) cfg.getAssignedRetry() * cfg.assignedDelayMs + cfg.assignedTimeoutMs;
                     }
                 }
@@ -1017,25 +991,19 @@ public class MultiTimedComPortSender {
                     });
             unis.add(safeUni);
         }
-        Uni<Map<Integer, GroupResult>> combined = Uni
-                .combine()
-                .all()
-                .unis(unis)
-                .with(results -> {
-                    Map<Integer, GroupResult> map = new LinkedHashMap<>();
-                    for (int i = 0; i < ports.size(); i++) {
-                        map.put(ports.get(i), (GroupResult) results.get(i));
-                    }
-                    return map;
-                });
-        // When all groups finish, finalize aggregate (manual retries should be started by explicitly enqueuing a new group)
-        combined
-                .subscribe()
-                .with(res -> finalizeAggregate(), err -> {
-                          log.error("❌ Error during enqueueGroups processing: {}", err.getMessage(), err);
-                          finalizeAggregate();
-                      }
-                );
+        Uni<Map<Integer, GroupResult>> combined = Uni.combine().all().unis(unis).with(results -> {
+            Map<Integer, GroupResult> map = new LinkedHashMap<>();
+            for (int i = 0; i < ports.size(); i++) {
+                map.put(ports.get(i), (GroupResult) results.get(i));
+            }
+            return map;
+        });
+        // When all groups finish, finalize aggregate (manual retries should be started by explicitly enqueuing a new
+        // group)
+        combined.subscribe().with(res -> finalizeAggregate(), err -> {
+            log.error("❌ Error during enqueueGroups processing: {}", err.getMessage(), err);
+            finalizeAggregate();
+        });
         return combined;
     }
 
@@ -1050,9 +1018,7 @@ public class MultiTimedComPortSender {
         List<com.guicedee.activitymaster.cerialmaster.client.Failure> failsSnapshot = new ArrayList<>(this.failures);
         log.info("🔄 Retrying last failures — previous failures: {}", failsSnapshot.size());
         if (lastPlan == null || lastPlan.isEmpty()) {
-            return Uni
-                    .createFrom()
-                    .failure(new IllegalStateException("No previous run plan is available to retry"));
+            return Uni.createFrom().failure(new IllegalStateException("No previous run plan is available to retry"));
         }
         // Before computing retries, proactively reset child sender statuses on all ports from the last plan
         try {
@@ -1104,9 +1070,7 @@ public class MultiTimedComPortSender {
                 // de-dup per port
                 retryMap.computeIfAbsent(f.comPort, k -> new ArrayList<>());
                 List<MessageSpec> lst = retryMap.get(f.comPort);
-                boolean exists = lst
-                        .stream()
-                        .anyMatch(ms -> Objects.equals(ms.getId(), spec.getId()));
+                boolean exists = lst.stream().anyMatch(ms -> Objects.equals(ms.getId(), spec.getId()));
                 if (!exists) {
                     lst.add(spec);
                 }
@@ -1174,8 +1138,10 @@ public class MultiTimedComPortSender {
             attemptsByMessage.put(id, Math.max(0, mp.attempt));
         }
         // Track terminal and failures; clear id->port mapping on terminal
-        if (mp.state == TimedComPortSender.State.Completed || mp.state == TimedComPortSender.State.TimedOut
-                || mp.state == TimedComPortSender.State.Cancelled || mp.state == TimedComPortSender.State.Error) {
+        if (mp.state == TimedComPortSender.State.Completed
+                || mp.state == TimedComPortSender.State.TimedOut
+                || mp.state == TimedComPortSender.State.Cancelled
+                || mp.state == TimedComPortSender.State.Error) {
             // Only consider terminal events that belong to the current run's planned IDs.
             boolean inPlan = (id != null) && plannedIds.contains(id);
             boolean newlyTerminal = inPlan && terminalMessages.add(id);
@@ -1187,9 +1153,9 @@ public class MultiTimedComPortSender {
                     try {
                         // derive friendly name from latest progress/title if possible, else from planned spec
                         if (false) {
-                            //if (mp.title != null && !mp.title.isBlank()) {
+                            // if (mp.title != null && !mp.title.isBlank()) {
                             fname = mp.title;
-                            //title maps to message title, prefer mp.title here if enabled
+                            // title maps to message title, prefer mp.title here if enabled
                             title = mp.title;
                         } else {
                             Map<Integer, List<MessageSpec>> plan = plannedByPort;
@@ -1201,9 +1167,8 @@ public class MultiTimedComPortSender {
                                     for (MessageSpec s : lst) {
                                         if (s != null && java.util.Objects.equals(s.getId(), id)) {
                                             // Resolve title distinctly from friendly name
-                                            if (s.getTitle() != null && !s
-                                                    .getTitle()
-                                                    .isBlank()) {
+                                            if (s.getTitle() != null
+                                                    && !s.getTitle().isBlank()) {
                                                 title = s.getTitle();
                                             } else {
                                                 title = s.getId();
@@ -1213,9 +1178,8 @@ public class MultiTimedComPortSender {
                                             String fn = s.getFriendlyName();
                                             if (fn != null && !fn.isBlank()) {
                                                 fname = fn;
-                                            } else if (s.getTitle() != null && !s
-                                                    .getTitle()
-                                                    .isBlank()) {
+                                            } else if (s.getTitle() != null
+                                                    && !s.getTitle().isBlank()) {
                                                 fname = s.getTitle();
                                             } else {
                                                 fname = s.getId();
@@ -1267,9 +1231,7 @@ public class MultiTimedComPortSender {
             try {
                 Map<Integer, List<MessageSpec>> byPort = this.plannedByPort;
                 if (byPort != null && !byPort.isEmpty()) {
-                    int plannedTotal = byPort
-                            .values()
-                            .stream()
+                    int plannedTotal = byPort.values().stream()
                             .mapToInt(lst -> lst == null ? 0 : lst.size())
                             .sum();
                     if (plannedTotal > 0) {
@@ -1312,8 +1274,7 @@ public class MultiTimedComPortSender {
         // After finishing, dispose of success-related per-id references; keep failures for retry
         try {
             Map<Integer, List<MessageSpec>> byPort = this.plannedByPort != null ? this.plannedByPort : Map.of();
-            Set<String> failedIds = this.failures
-                    .stream()
+            Set<String> failedIds = this.failures.stream()
                     .map(fl -> fl.messageId)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
@@ -1341,96 +1302,100 @@ public class MultiTimedComPortSender {
         try {
             emitStatus(null, TimedComPortSender.State.Completed, "Run finalized");
             Config cfg = plannedBaseConfig != null ? plannedBaseConfig : new Config();
-            emitProgress(null,
-                         new MessageProgress(null,
-                                             null,
-                                             null,
-                                             0,
-                                             TimedComPortSender.State.Completed,
-                                             cfg,
-                                             cfg,
-                                             "Run finalized"
-                         )
-            );
+            emitProgress(
+                    null,
+                    new MessageProgress(
+                            null, null, null, 0, TimedComPortSender.State.Completed, cfg, cfg, "Run finalized"));
             // Also emit follow-up events shortly after to ensure late-awaiting subscribers see an item
             try {
                 java.util.concurrent.TimeUnit unit = java.util.concurrent.TimeUnit.MILLISECONDS;
-                eventScheduler.schedule(() -> {
-                                            try {
-                                                emitStatus(null, TimedComPortSender.State.Completed, "Run finalized (post)");
-                                                Config cfg2 = plannedBaseConfig != null ? plannedBaseConfig : new Config();
-                                                emitProgress(null,
-                                                             new MessageProgress(null,
-                                                                                 null,
-                                                                                 null,
-                                                                                 0,
-                                                                                 TimedComPortSender.State.Completed,
-                                                                                 cfg2,
-                                                                                 cfg2,
-                                                                                 "Run finalized (post)"
-                                                             )
-                                                );
-                                            } catch (Throwable ignored1) {
-                                            }
-                                        }, 120, unit
-                );
-                eventScheduler.schedule(() -> {
-                                            try {
-                                                emitStatus(null, TimedComPortSender.State.Completed, "Run finalized (post-2)");
-                                                Config cfg3 = plannedBaseConfig != null ? plannedBaseConfig : new Config();
-                                                emitProgress(null,
-                                                             new MessageProgress(null,
-                                                                                 null,
-                                                                                 null,
-                                                                                 0,
-                                                                                 TimedComPortSender.State.Completed,
-                                                                                 cfg3,
-                                                                                 cfg3,
-                                                                                 "Run finalized (post-2)"
-                                                             )
-                                                );
-                                            } catch (Throwable ignored1) {
-                                            }
-                                        }, 300, unit
-                );
-                eventScheduler.schedule(() -> {
-                                            try {
-                                                emitStatus(null, TimedComPortSender.State.Completed, "Run finalized (post-3)");
-                                                Config cfg4 = plannedBaseConfig != null ? plannedBaseConfig : new Config();
-                                                emitProgress(null,
-                                                             new MessageProgress(null,
-                                                                                 null,
-                                                                                 null,
-                                                                                 0,
-                                                                                 TimedComPortSender.State.Completed,
-                                                                                 cfg4,
-                                                                                 cfg4,
-                                                                                 "Run finalized (post-3)"
-                                                             )
-                                                );
-                                            } catch (Throwable ignored1) {
-                                            }
-                                        }, 600, unit
-                );
+                eventScheduler.schedule(
+                        () -> {
+                            try {
+                                emitStatus(null, TimedComPortSender.State.Completed, "Run finalized (post)");
+                                Config cfg2 = plannedBaseConfig != null ? plannedBaseConfig : new Config();
+                                emitProgress(
+                                        null,
+                                        new MessageProgress(
+                                                null,
+                                                null,
+                                                null,
+                                                0,
+                                                TimedComPortSender.State.Completed,
+                                                cfg2,
+                                                cfg2,
+                                                "Run finalized (post)"));
+                            } catch (Throwable ignored1) {
+                            }
+                        },
+                        120,
+                        unit);
+                eventScheduler.schedule(
+                        () -> {
+                            try {
+                                emitStatus(null, TimedComPortSender.State.Completed, "Run finalized (post-2)");
+                                Config cfg3 = plannedBaseConfig != null ? plannedBaseConfig : new Config();
+                                emitProgress(
+                                        null,
+                                        new MessageProgress(
+                                                null,
+                                                null,
+                                                null,
+                                                0,
+                                                TimedComPortSender.State.Completed,
+                                                cfg3,
+                                                cfg3,
+                                                "Run finalized (post-2)"));
+                            } catch (Throwable ignored1) {
+                            }
+                        },
+                        300,
+                        unit);
+                eventScheduler.schedule(
+                        () -> {
+                            try {
+                                emitStatus(null, TimedComPortSender.State.Completed, "Run finalized (post-3)");
+                                Config cfg4 = plannedBaseConfig != null ? plannedBaseConfig : new Config();
+                                emitProgress(
+                                        null,
+                                        new MessageProgress(
+                                                null,
+                                                null,
+                                                null,
+                                                0,
+                                                TimedComPortSender.State.Completed,
+                                                cfg4,
+                                                cfg4,
+                                                "Run finalized (post-3)"));
+                            } catch (Throwable ignored1) {
+                            }
+                        },
+                        600,
+                        unit);
             } catch (Throwable ignored2) {
             }
         } catch (Throwable ignored) {
         }
     }
 
-
     private long retryBudgetForMessage(MessageSpec spec) {
-        com.guicedee.activitymaster.cerialmaster.client.Config cfg = (spec != null && spec.getConfig() != null) ? spec.getConfig() : (plannedBaseConfig != null ? plannedBaseConfig : new Config());
+        com.guicedee.activitymaster.cerialmaster.client.Config cfg = (spec != null && spec.getConfig() != null)
+                ? spec.getConfig()
+                : (plannedBaseConfig != null ? plannedBaseConfig : new Config());
         return Math.max(0, cfg.getAssignedRetry());
     }
 
     private long delayMsForMessage(MessageSpec spec) {
-        com.guicedee.activitymaster.cerialmaster.client.Config cfg = (spec != null && spec.getConfig() != null) ? spec.getConfig() : (plannedBaseConfig != null ? plannedBaseConfig : new Config());
+        com.guicedee.activitymaster.cerialmaster.client.Config cfg = (spec != null && spec.getConfig() != null)
+                ? spec.getConfig()
+                : (plannedBaseConfig != null ? plannedBaseConfig : new Config());
         return Math.max(0, cfg.assignedDelayMs);
     }
 
     private long timeoutMsForMessage(MessageSpec spec) {
-        com.guicedee.activitymaster.cerialmaster.client.Config cfg = (spec != null && spec.getConfig() != null) ? spec.getConfig() : (plannedBaseConfig != null ? plannedBaseConfig : new Config());
+        com.guicedee.activitymaster.cerialmaster.client.Config cfg = (spec != null && spec.getConfig() != null)
+                ? spec.getConfig()
+                : (plannedBaseConfig != null ? plannedBaseConfig : new Config());
         return Math.max(0, cfg.assignedTimeoutMs);
     }
 
@@ -1440,17 +1405,10 @@ public class MultiTimedComPortSender {
             byPort = Map.of();
         }
         int totalPorts = byPort.size();
-        int totalMessages = byPort
-                .values()
-                .stream()
-                .mapToInt(l -> l == null ? 0 : l.size())
-                .sum();
-        long totalTasksBudget = byPort
-                .entrySet()
-                .stream()
-                .mapToLong(e -> e
-                        .getValue()
-                        .stream()
+        int totalMessages =
+                byPort.values().stream().mapToInt(l -> l == null ? 0 : l.size()).sum();
+        long totalTasksBudget = byPort.entrySet().stream()
+                .mapToLong(e -> e.getValue().stream()
                         .mapToLong(this::retryBudgetForMessage)
                         .sum())
                 .sum();
@@ -1487,8 +1445,8 @@ public class MultiTimedComPortSender {
 
                 // Worst-case remaining time for this message if it times out from now
                 long remainingRetries = isTerminal ? 0 : Math.max(0, msgBudget - Math.min(msgBudget, attemptsUsed));
-                long worstForMsgMs = isTerminal ? 0 : (remainingRetries * delayMsForMessage(spec) + timeoutMsForMessage(
-                        spec));
+                long worstForMsgMs =
+                        isTerminal ? 0 : (remainingRetries * delayMsForMessage(spec) + timeoutMsForMessage(spec));
                 // Sum across queued (serial on a port)
                 portWorstRemainingMs += worstForMsgMs;
 
@@ -1505,31 +1463,28 @@ public class MultiTimedComPortSender {
                 }
             }
             double portPercent = portBudget == 0 ? 100.0 : ((portBudget - portRemainingTasks) * 100.0) / portBudget;
-            boolean portAnyErrored = failures
-                    .stream()
-                    .anyMatch(f -> Objects.equals(f.comPort, port));
-            boolean portAnyWaitingForResponse = messageIdToPort
-                    .values()
-                    .stream()
-                    .anyMatch(p -> Objects.equals(p, port));
-            perPort.put(port,
-                        new PortDetail(port,
-                                       portMessages,
-                                       portCompleted,
-                                       portPercent,
-                                       portBudget,
-                                       portRemainingTasks,
-                                       portWorstRemainingMs,
-                                       portWorstRemainingMs,
-                                       portAnyErrored,
-                                       portAnyWaitingForResponse
-                        )
-            );
+            boolean portAnyErrored = failures.stream().anyMatch(f -> Objects.equals(f.comPort, port));
+            boolean portAnyWaitingForResponse =
+                    messageIdToPort.values().stream().anyMatch(p -> Objects.equals(p, port));
+            perPort.put(
+                    port,
+                    new PortDetail(
+                            port,
+                            portMessages,
+                            portCompleted,
+                            portPercent,
+                            portBudget,
+                            portRemainingTasks,
+                            portWorstRemainingMs,
+                            portWorstRemainingMs,
+                            portAnyErrored,
+                            portAnyWaitingForResponse));
             tasksRemaining += portRemainingTasks;
             overallWorstRemainingMsAcrossPorts = Math.max(overallWorstRemainingMsAcrossPorts, portWorstRemainingMs);
         }
 
-        double percentCompleteOverall = totalTasksBudget == 0 ? 100.0 : ((totalTasksBudget - tasksRemaining) * 100.0) / totalTasksBudget;
+        double percentCompleteOverall =
+                totalTasksBudget == 0 ? 100.0 : ((totalTasksBudget - tasksRemaining) * 100.0) / totalTasksBudget;
         boolean anyFailures = !failures.isEmpty();
         boolean anyErrored = anyFailures;
         // Safety: infer terminal state only when ALL messages have reached a terminal state.
@@ -1559,12 +1514,15 @@ public class MultiTimedComPortSender {
             }
         }
 
-        Long estimatedFinish = finishedAt != null ? finishedAt : (runStartEpochMs > 0 ? System.currentTimeMillis() + overallWorstRemainingMsAcrossPorts : null);
+        Long estimatedFinish = finishedAt != null
+                ? finishedAt
+                : (runStartEpochMs > 0 ? System.currentTimeMillis() + overallWorstRemainingMsAcrossPorts : null);
         Long originalEstimatedFinish = runStartEpochMs > 0 ? (runStartEpochMs + runInitialWorstRemainingMs) : null;
 
         boolean anyWaitingForResponse = runActive && !messageIdToPort.isEmpty();
-        Map<String, Boolean> props = plannedGroupProperties != null ? java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(
-                plannedGroupProperties)) : java.util.Map.of();
+        Map<String, Boolean> props = plannedGroupProperties != null
+                ? java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(plannedGroupProperties))
+                : java.util.Map.of();
 
         // Determine effective group name applying idle rules
         String effectiveName = this.groupName;
@@ -1603,8 +1561,7 @@ public class MultiTimedComPortSender {
                 originalEstimatedFinish,
                 timeSavedMs,
                 props,
-                anyWaitingForResponse
-        );
+                anyWaitingForResponse);
     }
 
     /**
@@ -1613,21 +1570,17 @@ public class MultiTimedComPortSender {
     public Uni<AggregateProgress> currentRunAggregateUni() {
         CompletableFuture<AggregateProgress> f = this.aggFuture;
         if (f == null) {
-            return Uni
-                    .createFrom()
-                    .failure(new IllegalStateException("No active run to aggregate"));
+            return Uni.createFrom().failure(new IllegalStateException("No active run to aggregate"));
         }
-        return Uni
-                .createFrom()
-                .emitter(e -> {
-                    f.whenComplete((res, err) -> {
-                        if (err != null) {
-                            e.fail(err);
-                        } else {
-                            e.complete(res);
-                        }
-                    });
-                });
+        return Uni.createFrom().emitter(e -> {
+            f.whenComplete((res, err) -> {
+                if (err != null) {
+                    e.fail(err);
+                } else {
+                    e.complete(res);
+                }
+            });
+        });
     }
 
     /**
@@ -1636,22 +1589,24 @@ public class MultiTimedComPortSender {
      * be closed to cancel the subscription before completion.
      */
     public java.lang.AutoCloseable onGroupCompleted(java.util.function.Consumer<AggregateProgress> consumer) {
-        return onGroupCompleted(consumer, t -> {
-                                    try {
-                                        log.error("Error in onGroupCompleted subscriber: {}", t.toString(), t);
-                                    } catch (Throwable ignored) {
-                                    }
-                                }, false
-        );
+        return onGroupCompleted(
+                consumer,
+                t -> {
+                    try {
+                        log.error("Error in onGroupCompleted subscriber: {}", t.toString(), t);
+                    } catch (Throwable ignored) {
+                    }
+                },
+                false);
     }
 
     /**
      * Register a consumer to be notified when the currently enqueued task group completes,
      * with an error handler for subscription failures.
      */
-    public java.lang.AutoCloseable onGroupCompleted(java.util.function.Consumer<AggregateProgress> consumer,
-                                                    java.util.function.Consumer<java.lang.Throwable> onError
-    ) {
+    public java.lang.AutoCloseable onGroupCompleted(
+            java.util.function.Consumer<AggregateProgress> consumer,
+            java.util.function.Consumer<java.lang.Throwable> onError) {
         return onGroupCompleted(consumer, onError, false);
     }
 
@@ -1661,9 +1616,8 @@ public class MultiTimedComPortSender {
      * @param consumer   The listener to receive the final AggregateProgress snapshot.
      * @param accumulate If true, keep existing listeners and add this one; if false, replace existing listeners.
      */
-    public java.lang.AutoCloseable onGroupCompleted(java.util.function.Consumer<AggregateProgress> consumer,
-                                                    boolean accumulate
-    ) {
+    public java.lang.AutoCloseable onGroupCompleted(
+            java.util.function.Consumer<AggregateProgress> consumer, boolean accumulate) {
         return onGroupCompleted(consumer, null, accumulate);
     }
 
@@ -1676,13 +1630,12 @@ public class MultiTimedComPortSender {
      * @param accumulate If true, keep existing listeners and add this one; if false, cancel and remove existing listeners first.
      * @return An AutoCloseable handle to cancel this specific subscription.
      */
-    public java.lang.AutoCloseable onGroupCompleted(java.util.function.Consumer<AggregateProgress> consumer,
-                                                    java.util.function.Consumer<java.lang.Throwable> onError,
-                                                    boolean accumulate
-    ) {
+    public java.lang.AutoCloseable onGroupCompleted(
+            java.util.function.Consumer<AggregateProgress> consumer,
+            java.util.function.Consumer<java.lang.Throwable> onError,
+            boolean accumulate) {
         if (consumer == null) {
-            return () -> {
-            };
+            return () -> {};
         }
         // Perform reset + subscribe atomically with respect to run lifecycle to avoid races
         io.smallrye.mutiny.subscription.Cancellable[] holder = new io.smallrye.mutiny.subscription.Cancellable[1];
@@ -1697,25 +1650,24 @@ public class MultiTimedComPortSender {
                 uni = currentRunAggregateUni();
             } catch (Throwable t) {
                 // No active run; return a no-op handle
-                return () -> {
-                };
+                return () -> {};
             }
             try {
-                holder[0] = uni
-                        .subscribe()
-                        .with(item -> {
-                                  if (item != null) {
-                                      consumer.accept(item);
-                                  }
-                              }, t -> {
-                                  try {
-                                      if (onError != null) {
-                                          onError.accept(t);
-                                      }
-                                  } catch (Throwable ignored) {
-                                  }
-                              }
-                        );
+                holder[0] = uni.subscribe()
+                        .with(
+                                item -> {
+                                    if (item != null) {
+                                        consumer.accept(item);
+                                    }
+                                },
+                                t -> {
+                                    try {
+                                        if (onError != null) {
+                                            onError.accept(t);
+                                        }
+                                    } catch (Throwable ignored) {
+                                    }
+                                });
                 if (holder[0] != null) {
                     groupCompletionSubscribers.add(holder[0]);
                 }
@@ -1743,7 +1695,8 @@ public class MultiTimedComPortSender {
     /**
      * Convenience: set the group name and enqueue groups.
      */
-    public Uni<Map<Integer, GroupResult>> enqueueGroupsWithName(String name, Map<Integer, List<MessageSpec>> byPort, Config baseConfig) {
+    public Uni<Map<Integer, GroupResult>> enqueueGroupsWithName(
+            String name, Map<Integer, List<MessageSpec>> byPort, Config baseConfig) {
         setGroupName(name);
         return enqueueGroups(byPort, baseConfig);
     }
@@ -1751,11 +1704,8 @@ public class MultiTimedComPortSender {
     /**
      * Convenience: set the group name, set properties, then enqueue groups.
      */
-    public Uni<Map<Integer, GroupResult>> enqueueGroupsWithName(String name,
-                                                                Map<Integer, List<MessageSpec>> byPort,
-                                                                Config baseConfig,
-                                                                Map<String, Boolean> properties
-    ) {
+    public Uni<Map<Integer, GroupResult>> enqueueGroupsWithName(
+            String name, Map<Integer, List<MessageSpec>> byPort, Config baseConfig, Map<String, Boolean> properties) {
         setGroupName(name);
         return enqueueGroups(byPort, baseConfig, properties);
     }
@@ -1769,12 +1719,8 @@ public class MultiTimedComPortSender {
         pausedAll.set(true);
         log.info("⏸️ Pausing all senders ({} active)", senders.size());
         emitStatus(null, TimedComPortSender.State.Paused, "Manager pauseAll");
-        senders
-                .values()
-                .forEach(TimedComPortSender::pause);
-        return Uni
-                .createFrom()
-                .voidItem();
+        senders.values().forEach(TimedComPortSender::pause);
+        return Uni.createFrom().voidItem();
     }
 
     /**
@@ -1784,12 +1730,8 @@ public class MultiTimedComPortSender {
         pausedAll.set(false);
         log.info("▶️ Resuming all senders ({} active)", senders.size());
         emitStatus(null, TimedComPortSender.State.Running, "Manager resumeAll");
-        senders
-                .values()
-                .forEach(TimedComPortSender::resume);
-        return Uni
-                .createFrom()
-                .voidItem();
+        senders.values().forEach(TimedComPortSender::resume);
+        return Uni.createFrom().voidItem();
     }
 
     /**
@@ -1803,14 +1745,12 @@ public class MultiTimedComPortSender {
         // Reflect immediate cancelling state in the group name
         setGroupName("Cancelling : " + prev);
         log.warn("🛑 Cancelling all senders. Reason: {}", reason);
-        emitStatus(null,
-                   TimedComPortSender.State.Cancelled,
-                   "Manager cancelAll: " + (reason == null ? "Cancelled" : reason)
-        );
+        emitStatus(
+                null,
+                TimedComPortSender.State.Cancelled,
+                "Manager cancelAll: " + (reason == null ? "Cancelled" : reason));
         // Propagate cancellation to all senders
-        senders
-                .values()
-                .forEach(s -> s.cancel(reason));
+        senders.values().forEach(s -> s.cancel(reason));
 
         // Ensure final percent is 100% by marking all planned messages as terminal
         try {
@@ -1839,9 +1779,7 @@ public class MultiTimedComPortSender {
 
         // After propagating cancellation, indicate final Cancelled state until next task performs
         setGroupName("Cancelled");
-        return Uni
-                .createFrom()
-                .voidItem();
+        return Uni.createFrom().voidItem();
     }
 
     // ====== Snapshot API ======
@@ -1861,7 +1799,8 @@ public class MultiTimedComPortSender {
     /**
      * Builds a manager snapshot with custom limits for waiting and completed lists per sender.
      */
-    public com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot snapshot(int waitingLimit, int completedLimit) {
+    public com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot snapshot(
+            int waitingLimit, int completedLimit) {
         // If the run is no longer active (already finalized), return a terminal aggregate snapshot
         // so finishedAtEpochMs and 100% completion are reflected for callers.
         boolean finishingFlag;
@@ -1871,15 +1810,10 @@ public class MultiTimedComPortSender {
         AggregateProgress agg = computeAggregateSnapshot(finishingFlag);
         Map<Integer, SenderSnapshot> map = new LinkedHashMap<>();
         for (Map.Entry<Integer, TimedComPortSender> e : senders.entrySet()) {
-            map.put(e.getKey(),
-                    e
-                            .getValue()
-                            .snapshot(waitingLimit, completedLimit)
-            );
+            map.put(e.getKey(), e.getValue().snapshot(waitingLimit, completedLimit));
         }
-        return new com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot(agg,
-                                                                                   Collections.unmodifiableMap(map)
-        );
+        return new com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot(
+                agg, Collections.unmodifiableMap(map));
     }
 
     // ====== Utilities ======
@@ -1898,65 +1832,49 @@ public class MultiTimedComPortSender {
         final AggregateProgress aggSnapshot = computeAggregateSnapshot(finishingFlag);
         final String aggFp = fingerprintAggregate(aggSnapshot);
         if (publishingEnabled) {
-            debouncedPublish(aggregatePublishAddress,
-                             () -> aggSnapshot,
-                             () -> aggFp
-            );
+            debouncedPublish(aggregatePublishAddress, () -> aggSnapshot, () -> aggFp);
         }
         // Local consumer notifications (debounced) – reuse the same aggregate snapshot to avoid drift
-        final com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot managerSnap = buildManagerSnapshot(
-                aggSnapshot,
-                25,
-                100
-        );
+        final com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot managerSnap =
+                buildManagerSnapshot(aggSnapshot, 25, 100);
         final String managerFp = fingerprintManagerSnapshot(managerSnap);
-        debouncedConsumer("manager-stats",
-                          () -> managerSnap,
-                          () -> managerFp,
-                          (snap) -> {
-                              com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot ms = (com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot) snap;
-                              for (java.util.function.Consumer<com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot> c : statsConsumers) {
-                                  try {
-                                      c.accept(ms);
-                                  } catch (Throwable ignored) {
-                                  }
-                              }
-                          }
-        );
+        debouncedConsumer("manager-stats", () -> managerSnap, () -> managerFp, (snap) -> {
+            com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot ms =
+                    (com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot) snap;
+            for (java.util.function.Consumer<com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot> c :
+                    statsConsumers) {
+                try {
+                    c.accept(ms);
+                } catch (Throwable ignored) {
+                }
+            }
+        });
     }
 
     /**
      * Build a ManagerSnapshot using a precomputed AggregateProgress to ensure consistency between
      * the aggregate published event and the manager-stats consumer notification within the same cycle.
      */
-    private com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot buildManagerSnapshot(AggregateProgress agg, int waitingLimit, int completedLimit) {
+    private com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot buildManagerSnapshot(
+            AggregateProgress agg, int waitingLimit, int completedLimit) {
         Map<Integer, SenderSnapshot> map = new LinkedHashMap<>();
         for (Map.Entry<Integer, TimedComPortSender> e : senders.entrySet()) {
-            map.put(e.getKey(),
-                    e
-                            .getValue()
-                            .snapshot(waitingLimit, completedLimit)
-            );
+            map.put(e.getKey(), e.getValue().snapshot(waitingLimit, completedLimit));
         }
-        return new com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot(agg,
-                                                                                   Collections.unmodifiableMap(map)
-        );
+        return new com.guicedee.activitymaster.cerialmaster.client.ManagerSnapshot(
+                agg, Collections.unmodifiableMap(map));
     }
 
     private String fingerprintSenderSnapshot(SenderSnapshot s) {
         if (s == null) {
             return "null";
         }
-        String sendingId = (s.getSending() == null || s
-                .getSending()
-                .getId() == null) ? "-" : s
-                .getSending()
-                .getId();
-        String sendingTitle = (s.getSending() == null || s
-                .getSending()
-                .getTitle() == null) ? "-" : s
-                .getSending()
-                .getTitle();
+        String sendingId = (s.getSending() == null || s.getSending().getId() == null)
+                ? "-"
+                : s.getSending().getId();
+        String sendingTitle = (s.getSending() == null || s.getSending().getTitle() == null)
+                ? "-"
+                : s.getSending().getTitle();
         int waitingSize = s.waiting == null ? 0 : s.waiting.size();
         int completedSize = s.completed == null ? 0 : s.completed.size();
         return new StringBuilder(128)
@@ -2016,25 +1934,16 @@ public class MultiTimedComPortSender {
             return "null";
         }
         StringBuilder sb = new StringBuilder(256);
-        sb
-                .append(fingerprintAggregate(snap.aggregate))
-                .append('|');
+        sb.append(fingerprintAggregate(snap.aggregate)).append('|');
         // maintain order by orderedPorts to keep fingerprint stable
         int count = 0;
         for (Integer p : orderedPorts) {
             SenderSnapshot s = snap.perSender.get(p);
-            sb
-                    .append(p)
-                    .append('#')
-                    .append(fingerprintSenderSnapshot(s))
-                    .append('|')
-            ;
+            sb.append(p).append('#').append(fingerprintSenderSnapshot(s)).append('|');
             count++;
         }
         // include count of senders in case of none
-        sb
-                .append("ports=")
-                .append(count);
+        sb.append("ports=").append(count);
         return sb.toString();
     }
 
@@ -2053,19 +1962,21 @@ public class MultiTimedComPortSender {
      * Debounced publish utility: schedules a publish to the given address in 300-700ms, always sending the latest payload.
      * Consecutive identical fingerprints on the same address are suppressed.
      */
-    private void debouncedPublish(String address, java.util.function.Supplier<Object> payloadSupplier, java.util.function.Supplier<String> fingerprintSupplier) {
+    private void debouncedPublish(
+            String address,
+            java.util.function.Supplier<Object> payloadSupplier,
+            java.util.function.Supplier<String> fingerprintSupplier) {
         if (address == null || payloadSupplier == null || fingerprintSupplier == null) {
             return;
         }
         DebounceEntry entry = debounceEntries.compute(address, (k, v) -> {
-                                                          if (v == null) {
-                                                              v = new DebounceEntry();
-                                                          }
-                                                          v.payloadSupplier = payloadSupplier;
-                                                          v.fingerprintSupplier = fingerprintSupplier;
-                                                          return v;
-                                                      }
-        );
+            if (v == null) {
+                v = new DebounceEntry();
+            }
+            v.payloadSupplier = payloadSupplier;
+            v.fingerprintSupplier = fingerprintSupplier;
+            return v;
+        });
 
         boolean isFirst = !lastFingerprintByAddress.containsKey(address);
 
@@ -2074,117 +1985,120 @@ public class MultiTimedComPortSender {
             int delay = isFirst ? 10 : (300 + eventRng.nextInt(401)); // 10 or 300..700
             // capture the sequence at schedule time so older schedules are rejected if a newer one ran
             entry.scheduledSeq = globalPublishSeq.incrementAndGet();
-            entry.future = eventScheduler.schedule(() -> {
-                                                       try {
-                                                           DebounceEntry e = debounceEntries.get(address);
-                                                           if (e == null) {
-                                                               return;
-                                                           }
-                                                           long seq = e.scheduledSeq;
-                                                           Long lastSeq = lastPublishedSeqByAddress.get(address);
-                                                           if (lastSeq != null && seq < lastSeq) {
-                                                               // stale scheduled task, drop
-                                                               return;
-                                                           }
-                                                           Object payload = null;
-                                                           String fp = null;
-                                                           try {
-                                                               payload = e.payloadSupplier.get();
-                                                               fp = e.fingerprintSupplier.get();
-                                                           } catch (Throwable ignored) {
-                                                           }
-                                                           if (fp == null) {
-                                                               fp = String.valueOf(System.identityHashCode(payload));
-                                                           }
-                                                           String last = lastFingerprintByAddress.get(address);
-                                                           if (!Objects.equals(last, fp)) {
-                                                               log.debug("📤 Publishing to address '{}' (debounced)", address);
-                                                               publishToAddress(address, payload);
-                                                               lastFingerprintByAddress.put(address, fp);
-                                                               lastPublishedSeqByAddress.put(address, seq);
-                                                           } else {
-                                                               // even if suppressed by fingerprint, advance sequence to prevent older publishes
-                                                               lastPublishedSeqByAddress.put(address, seq);
-                                                           }
-                                                       } catch (Throwable ignored) {
-                                                       } finally {
-                                                           // allow next schedule
-                                                           DebounceEntry e2 = debounceEntries.get(address);
-                                                           if (e2 != null) {
-                                                               e2.future = null;
-                                                           }
-                                                       }
-                                                   }, delay, java.util.concurrent.TimeUnit.MILLISECONDS
-            );
+            entry.future = eventScheduler.schedule(
+                    () -> {
+                        try {
+                            DebounceEntry e = debounceEntries.get(address);
+                            if (e == null) {
+                                return;
+                            }
+                            long seq = e.scheduledSeq;
+                            Long lastSeq = lastPublishedSeqByAddress.get(address);
+                            if (lastSeq != null && seq < lastSeq) {
+                                // stale scheduled task, drop
+                                return;
+                            }
+                            Object payload = null;
+                            String fp = null;
+                            try {
+                                payload = e.payloadSupplier.get();
+                                fp = e.fingerprintSupplier.get();
+                            } catch (Throwable ignored) {
+                            }
+                            if (fp == null) {
+                                fp = String.valueOf(System.identityHashCode(payload));
+                            }
+                            String last = lastFingerprintByAddress.get(address);
+                            if (!Objects.equals(last, fp)) {
+                                log.debug("📤 Publishing to address '{}' (debounced)", address);
+                                publishToAddress(address, payload);
+                                lastFingerprintByAddress.put(address, fp);
+                                lastPublishedSeqByAddress.put(address, seq);
+                            } else {
+                                // even if suppressed by fingerprint, advance sequence to prevent older publishes
+                                lastPublishedSeqByAddress.put(address, seq);
+                            }
+                        } catch (Throwable ignored) {
+                        } finally {
+                            // allow next schedule
+                            DebounceEntry e2 = debounceEntries.get(address);
+                            if (e2 != null) {
+                                e2.future = null;
+                            }
+                        }
+                    },
+                    delay,
+                    java.util.concurrent.TimeUnit.MILLISECONDS);
         }
     }
 
     /**
      * Debounced local consumer notifications keyed by 'key'.
      */
-    private <T> void debouncedConsumer(String key,
-                                       java.util.function.Supplier<T> payloadSupplier,
-                                       java.util.function.Supplier<String> fingerprintSupplier,
-                                       java.util.function.Consumer<T> dispatcher
-    ) {
+    private <T> void debouncedConsumer(
+            String key,
+            java.util.function.Supplier<T> payloadSupplier,
+            java.util.function.Supplier<String> fingerprintSupplier,
+            java.util.function.Consumer<T> dispatcher) {
         if (key == null || payloadSupplier == null || fingerprintSupplier == null || dispatcher == null) {
             return;
         }
         DebounceEntry entry = consumerDebounce.compute(key, (k, v) -> {
-                                                           if (v == null) {
-                                                               v = new DebounceEntry();
-                                                           }
-                                                           v.payloadSupplier = (java.util.function.Supplier<Object>) payloadSupplier;
-                                                           v.fingerprintSupplier = fingerprintSupplier;
-                                                           return v;
-                                                       }
-        );
+            if (v == null) {
+                v = new DebounceEntry();
+            }
+            v.payloadSupplier = (java.util.function.Supplier<Object>) payloadSupplier;
+            v.fingerprintSupplier = fingerprintSupplier;
+            return v;
+        });
 
         boolean isFirst = !consumerLastFp.containsKey(key);
 
         if (entry.future == null || entry.future.isDone()) {
             int delay = isFirst ? 10 : (300 + eventRng.nextInt(401));
             entry.scheduledSeq = globalPublishSeq.incrementAndGet();
-            entry.future = eventScheduler.schedule(() -> {
-                                                       try {
-                                                           DebounceEntry e = consumerDebounce.get(key);
-                                                           if (e == null) {
-                                                               return;
-                                                           }
-                                                           long seq = e.scheduledSeq;
-                                                           Long lastSeq = lastPublishedSeqByAddress.get(key);
-                                                           if (lastSeq != null && seq < lastSeq) {
-                                                               return; // stale
-                                                           }
-                                                           T payload = null;
-                                                           String fp = null;
-                                                           try {
-                                                               payload = (T) e.payloadSupplier.get();
-                                                               fp = e.fingerprintSupplier.get();
-                                                           } catch (Throwable ignored) {
-                                                           }
-                                                           if (fp == null) {
-                                                               fp = String.valueOf(System.identityHashCode(payload));
-                                                           }
-                                                           String last = consumerLastFp.get(key);
-                                                           if (!Objects.equals(last, fp)) {
-                                                               try {
-                                                                   dispatcher.accept(payload);
-                                                               } catch (Throwable ignored) {
-                                                               }
-                                                               consumerLastFp.put(key, fp);
-                                                               lastPublishedSeqByAddress.put(key, seq);
-                                                           } else {
-                                                               lastPublishedSeqByAddress.put(key, seq);
-                                                           }
-                                                       } finally {
-                                                           DebounceEntry e2 = consumerDebounce.get(key);
-                                                           if (e2 != null) {
-                                                               e2.future = null;
-                                                           }
-                                                       }
-                                                   }, delay, java.util.concurrent.TimeUnit.MILLISECONDS
-            );
+            entry.future = eventScheduler.schedule(
+                    () -> {
+                        try {
+                            DebounceEntry e = consumerDebounce.get(key);
+                            if (e == null) {
+                                return;
+                            }
+                            long seq = e.scheduledSeq;
+                            Long lastSeq = lastPublishedSeqByAddress.get(key);
+                            if (lastSeq != null && seq < lastSeq) {
+                                return; // stale
+                            }
+                            T payload = null;
+                            String fp = null;
+                            try {
+                                payload = (T) e.payloadSupplier.get();
+                                fp = e.fingerprintSupplier.get();
+                            } catch (Throwable ignored) {
+                            }
+                            if (fp == null) {
+                                fp = String.valueOf(System.identityHashCode(payload));
+                            }
+                            String last = consumerLastFp.get(key);
+                            if (!Objects.equals(last, fp)) {
+                                try {
+                                    dispatcher.accept(payload);
+                                } catch (Throwable ignored) {
+                                }
+                                consumerLastFp.put(key, fp);
+                                lastPublishedSeqByAddress.put(key, seq);
+                            } else {
+                                lastPublishedSeqByAddress.put(key, seq);
+                            }
+                        } finally {
+                            DebounceEntry e2 = consumerDebounce.get(key);
+                            if (e2 != null) {
+                                e2.future = null;
+                            }
+                        }
+                    },
+                    delay,
+                    java.util.concurrent.TimeUnit.MILLISECONDS);
         }
     }
 
@@ -2207,10 +2121,7 @@ public class MultiTimedComPortSender {
                 TimedComPortSender ss = senders.get(port);
                 final SenderSnapshot snap = ss == null ? null : ss.snapshot(25, 100);
                 final String fp = fingerprintSenderSnapshot(snap);
-                debouncedPublish(address,
-                                 () -> snap,
-                                 () -> fp
-                );
+                debouncedPublish(address, () -> snap, () -> fp);
             }
         } catch (Throwable t) {
             // Swallow publishing errors to not break core flow
@@ -2343,9 +2254,9 @@ public class MultiTimedComPortSender {
             TimedComPortSender s = senders.get(port);
             if (s != null) {
                 SenderSnapshot snap = s.snapshot(0, 0);
-                if (snap != null && snap.getSending() != null && messageId.equals(snap
-                                                                                          .getSending()
-                                                                                          .getId())) {
+                if (snap != null
+                        && snap.getSending() != null
+                        && messageId.equals(snap.getSending().getId())) {
                     MessageSpec spec = s.getActiveMessageSpec();
                     s.complete();
                     return java.util.Optional.ofNullable(spec);
@@ -2359,9 +2270,9 @@ public class MultiTimedComPortSender {
                 continue;
             }
             SenderSnapshot snap = s.snapshot(0, 0);
-            if (snap != null && snap.getSending() != null && messageId.equals(snap
-                                                                                      .getSending()
-                                                                                      .getId())) {
+            if (snap != null
+                    && snap.getSending() != null
+                    && messageId.equals(snap.getSending().getId())) {
                 // cache mapping for future fast path
                 messageIdToPort.put(messageId, e.getKey());
                 MessageSpec spec = s.getActiveMessageSpec();
@@ -2398,11 +2309,8 @@ public class MultiTimedComPortSender {
         if (snap != null && snap.sending != null) {
             s.complete();
             MessageStat ms = snap.sending;
-            MessageSpec reconstructed = new MessageSpec(ms.getId(),
-                                                        ms.getTitle(),
-                                                        ms.getPayload(),
-                                                        ms.getEffectiveConfig()
-            );
+            MessageSpec reconstructed =
+                    new MessageSpec(ms.getId(), ms.getTitle(), ms.getPayload(), ms.getEffectiveConfig());
             return java.util.Optional.of(reconstructed);
         }
         return java.util.Optional.empty();
@@ -2437,11 +2345,8 @@ public class MultiTimedComPortSender {
             if (snap != null && snap.sending != null) {
                 s.error(reason);
                 MessageStat ms = snap.sending;
-                MessageSpec reconstructed = new MessageSpec(ms.getId(),
-                                                            ms.getTitle(),
-                                                            ms.getPayload(),
-                                                            ms.getEffectiveConfig()
-                );
+                MessageSpec reconstructed =
+                        new MessageSpec(ms.getId(), ms.getTitle(), ms.getPayload(), ms.getEffectiveConfig());
                 return java.util.Optional.of(reconstructed);
             }
             if (System.nanoTime() >= deadline) {
@@ -2475,9 +2380,9 @@ public class MultiTimedComPortSender {
             TimedComPortSender s = senders.get(port);
             if (s != null) {
                 SenderSnapshot snap = s.snapshot(0, 0);
-                if (snap != null && snap.getSending() != null && messageId.equals(snap
-                                                                                          .getSending()
-                                                                                          .getId())) {
+                if (snap != null
+                        && snap.getSending() != null
+                        && messageId.equals(snap.getSending().getId())) {
                     MessageSpec spec = s.getActiveMessageSpec();
                     s.error(reason);
                     return java.util.Optional.ofNullable(spec);
@@ -2491,9 +2396,9 @@ public class MultiTimedComPortSender {
                 continue;
             }
             SenderSnapshot snap = s.snapshot(0, 0);
-            if (snap != null && snap.getSending() != null && messageId.equals(snap
-                                                                                      .getSending()
-                                                                                      .getId())) {
+            if (snap != null
+                    && snap.getSending() != null
+                    && messageId.equals(snap.getSending().getId())) {
                 messageIdToPort.put(messageId, e.getKey());
                 MessageSpec spec = s.getActiveMessageSpec();
                 s.error(reason);

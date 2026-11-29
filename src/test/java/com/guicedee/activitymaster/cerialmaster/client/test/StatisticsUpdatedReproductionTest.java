@@ -39,15 +39,15 @@ public class StatisticsUpdatedReproductionTest {
     public void testImmediateUpdateOnRegistration() throws Exception {
         MultiTimedComPortSender manager = new MultiTimedComPortSender();
         manager.setGroupName("PreExistingGroup");
-        
+
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<ManagerSnapshot> snap = new AtomicReference<>();
-        
+
         manager.onStatisticsUpdated(s -> {
             snap.set(s);
             latch.countDown();
         });
-        
+
         boolean received = latch.await(1, TimeUnit.SECONDS);
         assertTrue(received, "Should receive an immediate update upon registration");
         assertNotNull(snap.get());

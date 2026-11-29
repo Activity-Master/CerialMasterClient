@@ -13,8 +13,7 @@ import java.util.List;
 @Setter
 @NgDataType
 @NoArgsConstructor
-public class SenderSnapshot implements INgDataType<SenderSnapshot>
-{
+public class SenderSnapshot implements INgDataType<SenderSnapshot> {
     public int comPort;
     public int totalPlannedMessages;
     public int messagesCompleted;
@@ -35,26 +34,27 @@ public class SenderSnapshot implements INgDataType<SenderSnapshot>
     public MessageStat sending; // 0 or 1
     public List<MessageStat> completed; // last up to limit
     public boolean anyErrored; // roll-up flag: any message in this sender ended in an errored state
-    public boolean anyWaitingForResponse; // roll-up: true if a message is currently awaiting response (sending Running/Paused)
+    public boolean
+            anyWaitingForResponse; // roll-up: true if a message is currently awaiting response (sending Running/Paused)
 
-    public SenderSnapshot(int comPort,
-                          int totalPlannedMessages,
-                          int messagesCompleted,
-                          double percentComplete,
-                          long tasksBudget,
-                          long tasksRemaining,
-                          long worstCaseRemainingMs,
-                          long timeRemainingMs,
-                          Long groupStartedAtEpochMs,
-                          Long groupEndedAtEpochMs,
-                          Long estimatedFinishedAtEpochMs,
-                          Long originallyEstimatedFinishedAtEpochMs,
-                          List<MessageStat> waiting,
-                          MessageStat sending,
-                          List<MessageStat> completed,
-                          boolean anyErrored,
-                          boolean anyWaitingForResponse)
-    {
+    public SenderSnapshot(
+            int comPort,
+            int totalPlannedMessages,
+            int messagesCompleted,
+            double percentComplete,
+            long tasksBudget,
+            long tasksRemaining,
+            long worstCaseRemainingMs,
+            long timeRemainingMs,
+            Long groupStartedAtEpochMs,
+            Long groupEndedAtEpochMs,
+            Long estimatedFinishedAtEpochMs,
+            Long originallyEstimatedFinishedAtEpochMs,
+            List<MessageStat> waiting,
+            MessageStat sending,
+            List<MessageStat> completed,
+            boolean anyErrored,
+            boolean anyWaitingForResponse) {
         this.comPort = comPort;
         this.totalPlannedMessages = totalPlannedMessages;
         this.messagesCompleted = messagesCompleted;
