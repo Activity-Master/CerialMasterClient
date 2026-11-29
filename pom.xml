@@ -14,7 +14,7 @@
 	
     <artifactId>cerial-master-client</artifactId>
     <name>Cerial Master Client</name>
-    <description>ActivityMaster client library for orchestrating scheduled COM port messaging, telemetry, and GuicedEE service hooks for the Cerial Master addon.</description>
+    <description>ActivityMaster client library for orchestrating scheduled COM port messaging, telemetry, and Guiced service hooks for the Cerial Master addon.</description>
     <packaging>jar</packaging>
 
     <dependencies>

@@ -7,7 +7,7 @@ graph TD
   TimedSender[TimedComPortSender\nper-port retry engine]
   MultiSender[MultiTimedComPortSender\nmulti-port manager]
   Connection[ComPortConnection registry\nport-scoped cache]
-  Services[GuicedEE Service Hooks\nSPI listeners]
+  Services[Guiced Service Hooks\nSPI listeners]
   Vertx[Vert.x Event Bus publisher]
   Mutiny[Mutiny Uni and Multi\nreactive streams]
   Typescript[JWebMP TypeScript Client\ngenerated DTO metadata]

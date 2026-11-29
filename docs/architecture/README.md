@@ -14,11 +14,11 @@ This folder contains the Stage 1 architecture bundle for `com.guicedee.activitym
 ## Trust boundaries and threat notes
 - ActivityMaster callers are trusted within the library boundary; COM port drivers, SPI listeners, and TypeScript emission are outside the boundary and require validation plus Log4j2 audit logging.
 - Mutiny streams and Vert.x publishers are controlled channels; enforce backpressure and disable publishing when consumers are untrusted.
-- GuicedEE service-loader modules and port drivers are the main threat vectors (misconfiguration, malformed payloads). Mitigate through module-info.java requirements, registry validation, and consistent telemetry snapshots for forensic review.
+- Guiced service-loader modules and port drivers are the main threat vectors (misconfiguration, malformed payloads). Mitigate through module-info.java requirements, registry validation, and consistent telemetry snapshots for forensic review.
 
 ## Interaction and data flows
 - Sequence diagrams cover enqueue → attempt → retry/timeout → status emission. Use them when adjusting queue behavior or Mutiny emissions.
-- The dependency map shows how pom.xml, GuicedEE services, Vert.x publishing, and TypeScript generation compose around the TimedComPortSender core.
+- The dependency map shows how pom.xml, Guiced services, Vert.x publishing, and TypeScript generation compose around the TimedComPortSender core.
 - The ERD highlights which DTOs are persisted in memory; align any new DTOs with the glossary and the rules under `rules/generative/data/activity-master/cerial-client`.
 
 All artifacts are linked from `docs/PROMPT_REFERENCE.md` so future prompts reload this architecture bundle before altering code or rules.

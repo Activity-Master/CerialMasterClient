@@ -6,7 +6,7 @@ graph TD
 
   subgraph CerialClientBoundary [Cerial Master Client Library]
     Client[Cerial Master Client\nJava 25 COM messaging orchestrator]
-    Injection[GuicedEE Injection\nService loader and module wiring]
+    Injection[Guiced Injection\nService loader and module wiring]
     Telemetry[Mutiny Runtime\nMulti and Uni status streams]
   end
 
@@ -25,4 +25,4 @@ graph TD
   SerialDrivers -->|status callbacks| Client
 ```
 
-Trust boundaries: ActivityMaster workflows call into the client library boundary; serial hardware and TypeScript generation sit outside the library boundary and require validation and logging. Threat highlights include malformed COM payloads from hardware drivers and misconfigured service-loader modules; mitigate with Log4j2 audit trails, GuicedEE module checks, and Mutiny stream backpressure.
+Trust boundaries: ActivityMaster workflows call into the client library boundary; serial hardware and TypeScript generation sit outside the library boundary and require validation and logging. Threat highlights include malformed COM payloads from hardware drivers and misconfigured service-loader modules; mitigate with Log4j2 audit trails, Guiced module checks, and Mutiny stream backpressure.

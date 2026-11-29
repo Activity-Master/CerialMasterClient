@@ -12,15 +12,15 @@
 ![Hibernate Reactive](https://img.shields.io/badge/Hibernate-Reactive-59666C?logo=hibernate)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?logo=postgresql&logoColor=white)
 ![Guice](https://img.shields.io/badge/Guice-Enabled-2F4F4F)
-![GuicedEE](https://img.shields.io/badge/GuicedEE-Client-0A7)
+![Guiced](https://img.shields.io/badge/GuicedEE-Client-0A7)
 
-Cerial Master Client is the ActivityMaster FSDM open-source library that orchestrates scheduled COM port messaging, telemetry, and GuicedEE service hooks for the Cerial Master addon. It ships as a Java 25 client-facing module with Mutiny-based status streams, CRTP-heavy DTOs, and TypeScript generation support so downstream Angular/TypeScript consumers can remain in sync with the stage-gated architecture.
+Cerial Master Client is the ActivityMaster FSDM open-source library that orchestrates scheduled COM port messaging, telemetry, and Guiced service hooks for the Cerial Master addon. It ships as a Java 25 client-facing module with Mutiny-based status streams, CRTP-heavy DTOs, and TypeScript generation support so downstream Angular/TypeScript consumers can remain in sync with the stage-gated architecture.
 
 ## ✨ Features
 - Reliable COM-port messaging with retry/backoff and progress snapshots
 - Pause/resume/cancel controls and group/batch processing
 - Reactive telemetry streams (Mutiny Uni/Multi) for status and events
-- GuicedEE DI integration and lifecycle hooks for clean boot/shutdown
+- Guiced DI integration and lifecycle hooks for clean boot/shutdown
 - DTO mapping and optional TypeScript client generation alignment
 - JPMS-friendly module with ServiceLoader discovery
 
@@ -43,7 +43,7 @@ Add the dependency to your Maven project. Versions are managed by the parent/BOM
 mvn -B clean verify
 ```
 
-4. Wire the client into your GuicedEE bootstrap, then publish commands and subscribe to telemetry streams.
+4. Wire the client into your Guiced bootstrap, then publish commands and subscribe to telemetry streams.
 
 ## ⚙️ Configuration
 Environment variables follow the Rules Repository guidance (`rules/generative/platform/secrets-config/env-variables.md`). Cerial-specific keys are documented under `rules/generative/data/activity-master/cerial-client/`. Typical examples you may encounter:
@@ -60,7 +60,7 @@ Treat the above as examples; consult the rules index for the authoritative list 
 
 ## Overview
 - **Intent:** Deliver reliable, retry-aware COM port messaging with progress snapshots, group processing, and cancellation/pause control.
-- **Tech stack:** Java 25 LTS, GuicedEE client services, Vert.x reactive telemetry, Lombok + JSpecify, Log4j2 logging, MapStruct 6, Mutiny Multi/Uni flows, and the ActivityMaster client domain vocabulary.
+- **Tech stack:** Java 25 LTS, Guiced client services, Vert.x reactive telemetry, Lombok + JSpecify, Log4j2 logging, MapStruct 6, Mutiny Multi/Uni flows, and the ActivityMaster client domain vocabulary.
 - **Guidance:** All conventions flow from the Rules Repository submodule (`rules/`)—specifically `rules/generative/data/activity-master/cerial-client`—and the host artifacts that close the PACT ⇄ RULES ⇄ GUIDES ⇄ IMPLEMENTATION loop.
 
 ## Getting started
@@ -74,7 +74,7 @@ Treat the above as examples; consult the rules index for the authoritative list 
 
 ## Documentation bundle
 - [PACT.md](PACT.md): human/AI collaboration, stage approval summary, and roadmap that confirm blanket approval for this run.
-- [RULES.md](RULES.md): project scope, stack selections (Java 25, CRTP, GuicedEE client), and forward-only commitments linking back to topic indexes.
+- [RULES.md](RULES.md): project scope, stack selections (Java 25, CRTP, Guiced client), and forward-only commitments linking back to topic indexes.
 - [GUIDES.md](GUIDES.md): how to apply the rules when sending messages, configuring telemetry, and keeping TypeScript bridges aligned.
 - [GLOSSARY.md](GLOSSARY.md): topic-first glossary with precedence links to the submodule’s canonical definitions.
 - [IMPLEMENTATION.md](IMPLEMENTATION.md): current layout, architecture wiring, testing expectations, and the Stage 3 implementation roadmap for future work.
@@ -96,7 +96,7 @@ Treat the above as examples; consult the rules index for the authoritative list 
 
 ## Environment & CI
 - `.env.example` reflects the variables recommended by `rules/generative/platform/secrets-config/env-variables.md` (service identity, tracing toggles, database credentials, and testing overrides).
-- CI runs via the shared GuicedEE reusable GitHub Actions job (`.github/workflows/ci.yml`), which expects secrets such as `USERNAME`, `USER_TOKEN`, `SONA_USERNAME`, and `SONA_PASSWORD`.
+- CI runs via the shared Guiced reusable GitHub Actions job (`.github/workflows/ci.yml`), which expects secrets such as `USERNAME`, `USER_TOKEN`, `SONA_USERNAME`, and `SONA_PASSWORD`.
 - Coverage and harness expectations derive from `rules/generative/platform/testing/jacoco.rules.md` and `rules/generative/platform/testing/java-micro-harness.rules.md`.
 
 ## 🧰 Troubleshooting & Best Practices
