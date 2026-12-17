@@ -209,10 +209,32 @@ public class ComPortConnection<J extends ComPortConnection<J>> extends CerialPor
         return this;
     }
 
+    private static volatile java.util.function.Consumer<ComPortConnection<?>> timedSenderInitializer;
+
+    /**
+     * Install the application's receive setup for timed connections, including any
+     * acquired before startup completed. The initializer must be idempotent.
+     */
+    public static void setTimedSenderInitializer(java.util.function.Consumer<ComPortConnection<?>> initializer) {
+        timedSenderInitializer = initializer;
+        if (initializer != null) {
+            TIMED_SENDERS.keySet().forEach(port -> {
+                var connection = PORT_CONNECTIONS.get(port);
+                if (connection != null) initializer.accept(connection);
+            });
+        }
+    }
+
+    void prepareTimedConnection() {
+        var initializer = timedSenderInitializer;
+        if (initializer != null) initializer.accept(this);
+    }
+
     /**
      * Get or create a timed sender for this COM port using the provided configuration.
      */
     public TimedComPortSender getOrCreateTimedSender(Config config) {
+        prepareTimedConnection();
         TimedComPortSender existing = TIMED_SENDERS.get(getComPort());
         if (existing != null) {
             if (config != null) existing.updateConfig(config);

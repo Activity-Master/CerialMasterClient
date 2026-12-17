@@ -459,24 +459,29 @@ public class MultiTimedComPortSender {
     public TimedComPortSender getOrCreateSender(Integer comPort, Config baseConfig) {
         Objects.requireNonNull(comPort, "comPort");
         log.trace("📋 Ensuring sender for COM{} (baseConfig provided: {})", comPort, baseConfig != null);
-        // Ensure the COM port is registered via the service (registers into registry and attaches timed sender)
-        ComPortConnection<?> conn = null;
-        try {
-            com.guicedee.activitymaster.cerialmaster.client.services.ICerialMasterService<?> svc =
-                    com.guicedee.client.IGuiceContext.get(
-                            com.guicedee.activitymaster.cerialmaster.client.services.ICerialMasterService.class);
-            log.trace("📚 Retrieving ComPortConnection via service for COM{}", comPort);
-            // Wait up to 50s as other tests do; environment dependent
-            conn = svc.getComPortConnectionDirect(comPort).await().atMost(java.time.Duration.ofSeconds(50));
-        } catch (Throwable t) {
-            log.warn("⚠️ Service retrieval for COM{} failed, using registry fallback: {}", comPort, t.getMessage());
-            // Fallback to direct registry in case service is unavailable in this context
-            conn = ComPortConnection.getOrCreate(comPort, null);
+        // Direct service lookup assigns Device. Preserve the role and receive handler
+        // of an already registered connection (in particular, a scanner).
+        ComPortConnection<?> conn = ComPortConnection.PORT_CONNECTIONS.get(comPort);
+        if (conn == null) {
+            try {
+                com.guicedee.activitymaster.cerialmaster.client.services.ICerialMasterService<?> svc =
+                        com.guicedee.client.IGuiceContext.get(
+                                com.guicedee.activitymaster.cerialmaster.client.services.ICerialMasterService.class);
+                log.trace("📚 Retrieving ComPortConnection via service for COM{}", comPort);
+                // Wait up to 50s as other tests do; environment dependent
+                conn = svc.getComPortConnectionDirect(comPort).await().atMost(java.time.Duration.ofSeconds(50));
+            } catch (Throwable t) {
+                log.warn("⚠️ Service retrieval for COM{} failed, using registry fallback: {}", comPort, t.getMessage());
+                // Fallback to direct registry in case service is unavailable in this context
+                conn = ComPortConnection.getOrCreate(comPort, null);
+            }
         }
         if (conn == null) {
             log.warn("⚠️ ComPortConnection was null for COM{}, creating via registry", comPort);
             conn = ComPortConnection.getOrCreate(comPort, null);
         }
+        // A cached sender may now use a replacement canonical connection.
+        if (senders.containsKey(comPort)) conn.prepareTimedConnection();
         boolean[] isNew = new boolean[] {false};
         ComPortConnection<?> finalConn = conn;
         TimedComPortSender s = senders.computeIfAbsent(comPort, p -> {
